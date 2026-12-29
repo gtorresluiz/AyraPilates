@@ -3,8 +3,8 @@ import { cn } from './cn'
 /**
  * Vectorized brand marks (scripts/vectorize-logo.ts). Rendered as <img> so the
  * large path data is cached once; color comes from the file (ink).
- * PENDING APPROVAL: not used on public pages until the owner approves the
- * side-by-side comparison in docs/brand/logo-comparison.png.
+ * Approved as the official mark on 2026-12-29 (side-by-side, IoU 96%).
+ * Do not redraw: regenerate with the script if the source changes.
  */
 export function LogoEmblem({ className, size = 160 }: { className?: string; size?: number }) {
   return (

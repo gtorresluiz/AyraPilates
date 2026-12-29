@@ -45,10 +45,7 @@ export default function DevUiPage() {
         <h1 className="font-display text-3xl">Design system da Ayra</h1>
       </header>
 
-      <Section title="Marca (aguardando aprovação)">
-        <Notice tone="warning" title="Vetorização pendente de aprovação">
-          Compare em docs/brand/logo-comparison.png antes de usar em páginas públicas.
-        </Notice>
+      <Section title="Marca">
         <div className="flex flex-wrap items-center gap-12">
           <LogoEmblem size={200} />
           <Wordmark height={48} />
