@@ -1,0 +1,10 @@
+# Only packages listed here may run install scripts (supply-chain policy).
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+  esbuild: true
+  "@embedded-postgres/windows-x64": true
+  "@embedded-postgres/linux-x64": true
+
+# Exact versions on `pnpm add`; the lockfile is the source of truth.
+savePrefix: ""
