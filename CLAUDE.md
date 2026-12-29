@@ -2,7 +2,7 @@
 
 Site público, área do paciente e `/admin` de uma clínica de pilates e fisioterapia em São Bernardo do Campo. Monólito modular em Next.js com Supabase.
 
-**Estado:** Fase 1 (fundação) concluída localmente: esqueleto, banco central com RLS, autenticação da equipe com MFA, CI. Autenticação real ainda não verificada contra um projeto Supabase.
+**Estado:** Fases 1 e 2 concluídas localmente (fundação, autenticação da equipe, site público com medalhão 3D). Autenticação real e preview dependem de contas Supabase e Vercel.
 
 ## Documentos
 - [docs/plan.md](docs/plan.md): fases e riscos
@@ -45,6 +45,8 @@ Datas: `timestamptz` no banco; cálculo e exibição em `America/Sao_Paulo` (con
 - `pnpm test` (unitários e regras de lint) · `pnpm test:integration` (Postgres embutido, ou `TEST_DATABASE_URL`) · `pnpm test:e2e` (depois do build; capturas em `test-results/screens`)
 - `pnpm db:start` / `pnpm db:reset` (Supabase CLI, precisa de Docker)
 - `pnpm owner:create` (primeira responsável, lê o ambiente)
+- `pnpm media:build` (fotos de `referencias/` → `public/media`) · `pnpm brand:build` (ícones e OG) · `pnpm medallion:capture` (imagem estática do medalhão; precisa de servidor rodando)
+- `pnpm dlx @lhci/cli@0.18 autorun` (Lighthouse com as metas; depois do build)
 
 ## Onde fica o quê
 - DDL só em `supabase/migrations/*.sql`; `src/shared/db/schema` é espelho (teste de divergência).

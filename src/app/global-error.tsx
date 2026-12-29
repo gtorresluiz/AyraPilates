@@ -1,12 +1,12 @@
 'use client'
-import * as Sentry from '@sentry/nextjs'
+import { reportClientError } from '@/shared/observability/report-client'
 import { useEffect } from 'react'
 import './globals.css'
 
 /** Last-resort boundary (replaces the root layout). Shows a support code. */
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
-    Sentry.captureException(error)
+    reportClientError(error)
   }, [error])
   return (
     <html lang="pt-BR">

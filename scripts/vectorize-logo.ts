@@ -146,14 +146,27 @@ function bbox(g: Gray, top: number, bottom: number, ring: ReturnType<typeof fitR
   return { x0, y0, x1, y1 }
 }
 
+/**
+ * Rounds coordinates to integers in the 4x trace space (0.25 px at 1x) and
+ * drops redundant separators: about half the bytes, invisible difference.
+ */
+function compactPath(d: string): string {
+  return d
+    .replace(/-?\d+\.\d+/g, (n) => String(Math.round(Number(n))))
+    .replace(/,\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/ ?([MCLZ]) ?/g, '$1')
+    .trim()
+}
+
 async function main() {
   const g = await loadGray()
   const ring = fitRing(g)
   console.log('ring', ring)
 
-  const all = await lettering(ring)
+  const all = compactPath(await lettering(ring))
   // AYRA sits above y≈650 in the source; the tagline below it.
-  const word = await lettering(ring, { top: 300, bottom: 650 })
+  const word = compactPath(await lettering(ring, { top: 300, bottom: 650 }))
   const wb = bbox(g, 300, 650, ring)
 
   const S = SCALE

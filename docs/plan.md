@@ -26,6 +26,14 @@ Entregues: `references.md`, `content-gaps.md`, `design-direction.md`, `architect
 ### Fase 2: site público
 Páginas, entrada com a logo, 3D (medalhão e plano B, com capturas), imagens otimizadas, SEO local (metadados, `schema.org` `MedicalBusiness`/`Physiotherapy` conforme o tipo mais adequado, sitemap, OG), FAQ, Privacidade e Termos em rascunho. O agendamento aparece como link para o WhatsApp até a Fase 3. Lighthouse CI com as metas medidas. **Termina com demonstração em preview.**
 
+**Resultado da Fase 2 (2026-12-29):**
+- Páginas: Início, Pilates, Fisioterapia, Espaço e contato, Sobre, Dúvidas, Materiais (vazia, com estado vazio), Agendar (WhatsApp), Privacidade e Termos (rascunhos). O que falta aparece como `[PREENCHER]` e bloqueia o build de produção.
+- Fotos: só do espaço, sem pessoas (fotos da Mayara aguardam autorização, G-S5). AVIF e WebP sem metadados, gerados por `pnpm media:build`.
+- Medalhão 3D: o "AYRA" ficou em relevo saliente baixo (12 unidades do SVG, cerca de 2% do diâmetro) em vez de baixo-relevo escavado: com luz rasante a leitura é a mesma, e a geometria sai da extrusão direta do SVG aprovado, sem operação booleana. O plano B (arco em madeira) não foi necessário.
+- Metas do Lighthouse móvel medidas e impostas no CI (`lighthouserc.json`): desempenho ≥ 0,85 (medido: 0,86 a 0,90), acessibilidade 1,0, boas práticas ≥ 0,95, CLS ≤ 0,02 (medido: 0). LCP observado localmente: 0,27 s; o LCP simulado em 4G lento fica entre 2,8 e 3,5 s porque o título espera a Bodoni e os scripts do framework. Fica como aviso (meta de 2,5 s) para reavaliar com o site no domínio real.
+- SEO: metadados por página, `Physiotherapy` em schema.org, sitemap, robots, imagem de compartilhamento. Fora de produção tudo é `noindex`.
+- Falta a demonstração em preview: depende de uma conta Vercel (G-I2).
+
 ### Fase 3: agenda
 1. Domínio puro e testes primeiro: disponibilidade, transições, recorrência, regras de prazo e fuso.
 2. Migrations da agenda com as constraints e os testes de concorrência (20 → 1 e N vagas → N).

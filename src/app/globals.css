@@ -55,7 +55,7 @@
   --text-2xl--line-height: 1.15;
   --text-3xl: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem);
   --text-3xl--line-height: 1.05;
-  --text-4xl: clamp(2.8rem, 1.8rem + 4.5vw, 5.5rem);
+  --text-4xl: clamp(2.5rem, 1.6rem + 4.6vw, 5.5rem);
   --text-4xl--line-height: 1;
 
   /* Shape: square by default; the arch is the special form */
@@ -87,6 +87,20 @@
     line-height: var(--text-base--line-height);
   }
 
+  /* Long Portuguese words in large display type: hyphenate, never overflow. */
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+  }
+  @media (max-width: 47.99rem) {
+    h1,
+    h2,
+    h3 {
+      hyphens: auto;
+    }
+  }
+
   /* Tabular figures wherever times and money show up. */
   .tabular,
   time,
@@ -112,6 +126,42 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Site gutter: fluid outer margin (design-direction: grid). */
+@utility gutter {
+  padding-inline: clamp(20px, 5vw, 96px);
+}
+
+/*
+ * The breathing arch (signature element). Photos sit in arches shaped like the
+ * studio mirrors and open from the bottom up when they enter the screen.
+ * Without JavaScript, or already on screen at load, they are simply visible:
+ * only elements marked data-reveal="pending" by the observer start closed.
+ */
+@layer components {
+  .arch {
+    border-radius: var(--radius-arch);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  [data-reveal='pending'] {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  [data-reveal='open'] {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1100ms var(--ease-carriage);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal='pending'],
+    [data-reveal='open'] {
+      clip-path: none;
+      transition: none;
     }
   }
 }

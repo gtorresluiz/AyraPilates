@@ -3,6 +3,15 @@ import { expectAccessible, VIEWPORTS, watchConsole } from './helpers'
 
 const PAGES = [
   { path: '/', name: 'home' },
+  { path: '/pilates', name: 'pilates' },
+  { path: '/fisioterapia', name: 'fisioterapia' },
+  { path: '/espaco', name: 'espaco' },
+  { path: '/sobre', name: 'sobre' },
+  { path: '/duvidas', name: 'duvidas' },
+  { path: '/materiais', name: 'materiais' },
+  { path: '/agendar', name: 'agendar' },
+  { path: '/privacidade', name: 'privacidade' },
+  { path: '/termos', name: 'termos' },
   { path: '/dev/ui', name: 'dev-ui' },
   { path: '/admin/entrar', name: 'admin-entrar' },
   { path: '/admin/recuperar', name: 'admin-recuperar' },
@@ -12,6 +21,8 @@ const PAGES = [
 
 for (const p of PAGES) {
   test(`${p.path} renders, hydrates without CSP errors and passes axe`, async ({ page }) => {
+    // The logo intro has its own tests; skip it here so screenshots show the page.
+    await page.addInitScript(() => sessionStorage.setItem('ayra:intro-seen', '1'))
     const problems = watchConsole(page)
     const res = await page.goto(p.path)
     expect(res?.status()).toBe(200)
@@ -19,6 +30,16 @@ for (const p of PAGES) {
     await page.waitForLoadState('networkidle')
     expect(problems).toEqual([])
     await expectAccessible(page)
+    // Scroll through so the arches open (they reveal on entering the viewport).
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 400) {
+        window.scrollTo(0, y)
+        await new Promise((r) => setTimeout(r, 60))
+      }
+      window.scrollTo(0, 0)
+    })
+    await expect(page.locator('[data-reveal="pending"]')).toHaveCount(0)
+    await page.waitForTimeout(1200)
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.screenshot({

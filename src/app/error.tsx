@@ -1,5 +1,5 @@
 'use client'
-import * as Sentry from '@sentry/nextjs'
+import { reportClientError } from '@/shared/observability/report-client'
 import { useEffect } from 'react'
 import { Button, ErrorState } from '@/shared/ui'
 
@@ -11,7 +11,7 @@ export default function RouteError({
   retry: () => void
 }) {
   useEffect(() => {
-    Sentry.captureException(error)
+    reportClientError(error)
   }, [error])
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">

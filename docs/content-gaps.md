@@ -89,7 +89,7 @@ Status: `faltando` · `padrão provisório` · `confirmado`.
 | G-W6 | Fotos em maior resolução (≥ 2400 px no lado maior) para o hero | faltando. Desejável, não bloqueante |
 | G-W7 | Logo em vetor original | resolvido: vetorização de `51-1` aprovada em 2026-12-29 (`public/brand/`) |
 | G-W8 | Licença da ilustração do cartão | faltando. Sem ela, não uso a figura |
-| G-W9 | Imagem de compartilhamento (OG) | Gero a partir da logo e de uma foto do espaço |
+| G-W9 | Imagem de compartilhamento (OG) | resolvido: `src/app/opengraph-image.jpg` (`pnpm brand:build`) |
 
 ## Integrações e contas
 

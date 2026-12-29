@@ -119,12 +119,13 @@ Garantias:
 
 - O HTML do hero (título, texto, botão de agendar, foto) é renderizado no servidor e fica visível por baixo desde o primeiro quadro. A camada da logo é `position: fixed`, `pointer-events: none` e `aria-hidden`. O elemento de LCP é a foto do hero ou o título, nunca a animação.
 - A camada só é montada depois da hidratação. Sem JavaScript, não existe.
-- O SVG da logo é inline, cerca de 3 KB, sem dependência do 3D.
+- O logotipo da entrada é o mesmo arquivo do cabeçalho (`/brand/ayra-wordmark.svg`, 24 KB, 10 KB comprimido), já em cache; não há SVG inline.
 
 ## Objeto 3D
 
 **Proposta (com discordância parcial do briefing):** extrudar a palavra "AYRA" solta tende a ficar com cara de letreiro genérico, porque as serifas e os filetes finíssimos somem ou quebram na extrusão. Proponho extrudar o **emblema circular** como um medalhão: um disco espesso de material fosco cor creme, tipo gesso ou cerâmica sem esmalte, com o "AYRA" em **baixo-relevo** e o círculo fino como um friso. Continua sendo a logo extrudada do SVG, mas lida como objeto, com a luz rasante revelando os filetes pela sombra. É aí que a didone fica bonita.
 
+- Implementado na Fase 2 com o relevo **saliente** e baixo (ver `plan.md`); a imagem estática vem de `pnpm medallion:capture`.
 - Material: `MeshStandardMaterial` com rugosidade alta, cor `creme` levemente quente e uma textura de ruído sutil gerada (sem arquivo). Luz principal quente e rasante, que faz as letras aparecerem pela sombra, mais um preenchimento frio fraco, como a janela do estúdio.
 - Comportamento: rotação lenta em respiração (cerca de 6 s por ciclo, ±12° em Y), resposta a arraste com inércia de mola (`spring.carriage`, sem girar indefinidamente) e leve inclinação acompanhando a rolagem.
 - Posição: dentro de um arco na seção do espaço ou na do sobre, não no hero, para que o LCP e o primeiro paint não dependam dele.

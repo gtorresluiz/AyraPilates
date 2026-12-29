@@ -1,25 +1,35 @@
 import type { Metadata, Viewport } from 'next'
 import { connection } from 'next/server'
 import { Bodoni_Moda, Hanken_Grotesk } from 'next/font/google'
+import { publicEnv } from '@/shared/config/env.public'
 import './globals.css'
 
 // Self-hosted at build time by next/font (no request to Google at runtime).
 const bodoni = Bodoni_Moda({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin'],
   axes: ['opsz'],
   variable: '--font-bodoni',
   display: 'swap',
 })
 
 const hanken = Hanken_Grotesk({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin'],
   variable: '--font-hanken',
   display: 'swap',
 })
 
 export const metadata: Metadata = {
-  title: { default: 'Ayra Pilates & Fisioterapia', template: '%s · Ayra' },
+  metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
+  title: { default: 'Ayra Pilates & Fisioterapia', template: '%s · Ayra Pilates & Fisioterapia' },
   description: 'Pilates e fisioterapia em Rudge Ramos, São Bernardo do Campo.',
+  applicationName: 'Ayra Pilates & Fisioterapia',
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: 'Ayra Pilates & Fisioterapia',
+  },
+  // Only production is indexable (robots.ts says the same).
+  robots: process.env.APP_ENV === 'production' ? undefined : { index: false, follow: false },
 }
 
 export const viewport: Viewport = {
