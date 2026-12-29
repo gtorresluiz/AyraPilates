@@ -16,7 +16,11 @@ let db: Db | undefined
 
 function serviceDb(): Db {
   db ??= drizzle({
-    client: postgres(serverEnv().DATABASE_SERVICE_URL, { max: 2, prepare: false, onnotice: () => {} }),
+    client: postgres(serverEnv().DATABASE_SERVICE_URL, {
+      max: 2,
+      prepare: false,
+      onnotice: () => {},
+    }),
     schema,
   })
   return db

@@ -35,12 +35,18 @@ export const clinics = pgTable('clinics', {
 })
 
 export const clinicSettings = pgTable('clinic_settings', {
-  clinicId: uuid('clinic_id').primaryKey().references(() => clinics.id),
+  clinicId: uuid('clinic_id')
+    .primaryKey()
+    .references(() => clinics.id),
   minLeadMinutes: integer('min_lead_minutes').notNull().default(120),
   maxLeadDays: integer('max_lead_days').notNull().default(60),
   cancelDeadlineHours: integer('cancel_deadline_hours').notNull().default(24),
-  lateCancelEffect: text('late_cancel_effect', { enum: ['consume', 'refund'] }).notNull().default('consume'),
-  noShowEffect: text('no_show_effect', { enum: ['consume', 'refund'] }).notNull().default('consume'),
+  lateCancelEffect: text('late_cancel_effect', { enum: ['consume', 'refund'] })
+    .notNull()
+    .default('consume'),
+  noShowEffect: text('no_show_effect', { enum: ['consume', 'refund'] })
+    .notNull()
+    .default('consume'),
   makeupValidityDays: integer('makeup_validity_days').notNull().default(30),
   slotGranularityMinutes: integer('slot_granularity_minutes').notNull().default(30),
   waitlistEnabled: boolean('waitlist_enabled').notNull().default(true),
@@ -52,7 +58,9 @@ export const clinicSettings = pgTable('clinic_settings', {
 
 export const memberships = pgTable('memberships', {
   id: uuid('id').primaryKey().defaultRandom(),
-  clinicId: uuid('clinic_id').notNull().references(() => clinics.id),
+  clinicId: uuid('clinic_id')
+    .notNull()
+    .references(() => clinics.id),
   userId: uuid('user_id').notNull(),
   role: appRole('role').notNull(),
   invitedBy: uuid('invited_by'),
@@ -63,7 +71,9 @@ export const memberships = pgTable('memberships', {
 export const staffProfiles = pgTable(
   'staff_profiles',
   {
-    clinicId: uuid('clinic_id').notNull().references(() => clinics.id),
+    clinicId: uuid('clinic_id')
+      .notNull()
+      .references(() => clinics.id),
     userId: uuid('user_id').notNull(),
     fullName: text('full_name').notNull(),
     crefito: text('crefito'),
@@ -92,7 +102,9 @@ export const auditLog = pgTable('audit_log', {
 export const idempotencyKeys = pgTable(
   'idempotency_keys',
   {
-    clinicId: uuid('clinic_id').notNull().references(() => clinics.id),
+    clinicId: uuid('clinic_id')
+      .notNull()
+      .references(() => clinics.id),
     scope: text('scope').notNull(),
     key: text('key').notNull(),
     requestHash: bytea('request_hash').notNull(),

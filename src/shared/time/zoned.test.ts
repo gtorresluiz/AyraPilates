@@ -30,7 +30,9 @@ describe('zonedToInstant', () => {
     const original = process.env.TZ
     process.env.TZ = 'Asia/Tokyo'
     try {
-      expect(zonedToInstant('2026-12-28', '08:00', SP).toISOString()).toBe('2026-12-28T11:00:00.000Z')
+      expect(zonedToInstant('2026-12-28', '08:00', SP).toISOString()).toBe(
+        '2026-12-28T11:00:00.000Z',
+      )
     } finally {
       process.env.TZ = original
     }

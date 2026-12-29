@@ -6,3 +6,9 @@ referencias
 coverage
 playwright-report
 test-results
+
+# Hand-formatted
+*.md
+supabase/config.jsonc
+supabase/templates/
+pnpm-workspace.yaml

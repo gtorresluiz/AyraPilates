@@ -29,7 +29,14 @@ function formatter(timeZone: string): Intl.DateTimeFormat {
   return f
 }
 
-type Parts = { year: number; month: number; day: number; hour: number; minute: number; second: number }
+type Parts = {
+  year: number
+  month: number
+  day: number
+  hour: number
+  minute: number
+  second: number
+}
 
 function partsIn(instant: Date, timeZone: string): Parts {
   const out: Partial<Parts> = {}

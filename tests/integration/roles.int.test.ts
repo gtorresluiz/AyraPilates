@@ -6,7 +6,9 @@ afterAll(closeAll)
 
 const hasRole = (claims: Parameters<ReturnType<typeof db>['withUser']>[0], role: string) =>
   db().withUser(claims, meta(), async (tx) => {
-    const r = await tx.execute<{ ok: boolean }>(sql`select app.has_role(${role}::public.app_role) as ok`)
+    const r = await tx.execute<{ ok: boolean }>(
+      sql`select app.has_role(${role}::public.app_role) as ok`,
+    )
     return r[0]!.ok
   })
 
@@ -52,14 +54,18 @@ describe('denied paths by role', () => {
   it('receptionist cannot change clinic settings', async () => {
     const r = await staff(clinic, 'receptionist')
     const rows = await db().withUser(r.claims, meta(), (tx) =>
-      tx.execute(sql`update public.clinic_settings set waitlist_enabled = false where clinic_id = ${clinic} returning 1`),
+      tx.execute(
+        sql`update public.clinic_settings set waitlist_enabled = false where clinic_id = ${clinic} returning 1`,
+      ),
     )
     expect(rows).toHaveLength(0)
   })
 
   it('receptionist cannot read the audit log', async () => {
     const r = await staff(clinic, 'receptionist')
-    const rows = await db().withUser(r.claims, meta(), (tx) => tx.execute(sql`select id from public.audit_log`))
+    const rows = await db().withUser(r.claims, meta(), (tx) =>
+      tx.execute(sql`select id from public.audit_log`),
+    )
     expect(rows).toHaveLength(0)
   })
 
@@ -67,7 +73,9 @@ describe('denied paths by role', () => {
     const r = await staff(clinic, 'receptionist')
     await expectPgError(
       db().withUser(r.claims, meta(), (tx) =>
-        tx.execute(sql`insert into public.memberships (clinic_id, user_id, role) values (${clinic}, ${r.userId}, 'owner')`),
+        tx.execute(
+          sql`insert into public.memberships (clinic_id, user_id, role) values (${clinic}, ${r.userId}, 'owner')`,
+        ),
       ),
       /row-level security/,
     )
@@ -76,7 +84,9 @@ describe('denied paths by role', () => {
   it('owner without MFA cannot change settings', async () => {
     const o = await staff(clinic, 'owner', 'aal1')
     const rows = await db().withUser(o.claims, meta(), (tx) =>
-      tx.execute(sql`update public.clinic_settings set waitlist_enabled = false where clinic_id = ${clinic} returning 1`),
+      tx.execute(
+        sql`update public.clinic_settings set waitlist_enabled = false where clinic_id = ${clinic} returning 1`,
+      ),
     )
     expect(rows).toHaveLength(0)
   })
@@ -84,7 +94,9 @@ describe('denied paths by role', () => {
   it('owner with MFA can change settings', async () => {
     const o = await staff(clinic, 'owner')
     const rows = await db().withUser(o.claims, meta(), (tx) =>
-      tx.execute(sql`update public.clinic_settings set waitlist_enabled = false where clinic_id = ${clinic} returning 1`),
+      tx.execute(
+        sql`update public.clinic_settings set waitlist_enabled = false where clinic_id = ${clinic} returning 1`,
+      ),
     )
     expect(rows).toHaveLength(1)
   })

@@ -16,7 +16,9 @@ describe('audit log', () => {
   it('records who changed what, with correlation id, through the trigger', async () => {
     const correlationId = randomUUID()
     await db().withUser(owner.claims, { correlationId }, (tx) =>
-      tx.execute(sql`update public.clinic_settings set cancel_deadline_hours = 12 where clinic_id = ${clinic}`),
+      tx.execute(
+        sql`update public.clinic_settings set cancel_deadline_hours = 12 where clinic_id = ${clinic}`,
+      ),
     )
     const [row] = await admin()`
       select actor_user_id, actor_kind, action, entity_type, changed_fields, diff
@@ -36,19 +38,24 @@ describe('audit log', () => {
     await db().withUser(owner.claims, { correlationId }, (tx) =>
       tx.execute(sql`select app.audit_event('export', 'patients', null, array['csv'])`),
     )
-    const [row] = await admin()`select actor_user_id, action from public.audit_log where correlation_id = ${correlationId}`
+    const [row] =
+      await admin()`select actor_user_id, action from public.audit_log where correlation_id = ${correlationId}`
     expect(row).toMatchObject({ actor_user_id: owner.userId, action: 'export' })
   })
 
   it('is append-only: update and delete fail even for the superuser', async () => {
-    await expect(admin()`update public.audit_log set action = 'read'`).rejects.toThrow(/append-only/)
+    await expect(admin()`update public.audit_log set action = 'read'`).rejects.toThrow(
+      /append-only/,
+    )
     await expect(admin()`delete from public.audit_log`).rejects.toThrow(/append-only/)
   })
 
   it('application users cannot insert audit rows directly', async () => {
     await expectPgError(
       db().withUser(owner.claims, { correlationId: randomUUID() }, (tx) =>
-        tx.execute(sql`insert into public.audit_log (actor_kind, action, entity_type) values ('user', 'read', 'x')`),
+        tx.execute(
+          sql`insert into public.audit_log (actor_kind, action, entity_type) values ('user', 'read', 'x')`,
+        ),
       ),
       /permission denied/,
     )
@@ -79,7 +86,9 @@ describe('rate limiting', () => {
     for (let i = 0; i < 4; i++) {
       results.push(
         await db().withAnon({ correlationId: randomUUID() }, async (tx) => {
-          const r = await tx.execute<{ ok: boolean }>(sql`select app.rate_limit_hit(${bucket}, 3, 60) as ok`)
+          const r = await tx.execute<{ ok: boolean }>(
+            sql`select app.rate_limit_hit(${bucket}, 3, 60) as ok`,
+          )
           return r[0]!.ok
         }),
       )

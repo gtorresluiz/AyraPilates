@@ -2,7 +2,7 @@
 
 Site público, área do paciente e `/admin` de uma clínica de pilates e fisioterapia em São Bernardo do Campo. Monólito modular em Next.js com Supabase.
 
-**Estado:** Fase 0 (só documentação). Ainda não há código de aplicação.
+**Estado:** Fase 1 (fundação) concluída localmente: esqueleto, banco central com RLS, autenticação da equipe com MFA, CI. Autenticação real ainda não verificada contra um projeto Supabase.
 
 ## Documentos
 - [docs/plan.md](docs/plan.md): fases e riscos
@@ -12,6 +12,7 @@ Site público, área do paciente e `/admin` de uma clínica de pilates e fisiote
 - [docs/architecture.md](docs/architecture.md): camadas, fronteiras, RLS, jobs
 - [docs/database.md](docs/database.md): ERD, invariantes da agenda, estados
 - [docs/security.md](docs/security.md): permissões, LGPD, ameaças, COFFITO
+- [docs/operations.md](docs/operations.md): ambientes, custos, backup, Supabase Auth
 - [docs/adr/](docs/adr/): decisões
 
 ## Convenções
@@ -39,4 +40,13 @@ Site público, área do paciente e `/admin` de uma clínica de pilates e fisiote
 Datas: `timestamptz` no banco; cálculo e exibição em `America/Sao_Paulo` (configurável). Nunca o fuso do servidor.
 
 ## Comandos
-Serão definidos na Fase 1.
+- `pnpm dev` · `pnpm build` (falha com `[PREENCHER` se `APP_ENV=production`) · `pnpm start`
+- `pnpm typecheck` · `pnpm lint` · `pnpm format`
+- `pnpm test` (unitários e regras de lint) · `pnpm test:integration` (Postgres embutido, ou `TEST_DATABASE_URL`) · `pnpm test:e2e` (depois do build; capturas em `test-results/screens`)
+- `pnpm db:start` / `pnpm db:reset` (Supabase CLI, precisa de Docker)
+- `pnpm owner:create` (primeira responsável, lê o ambiente)
+
+## Onde fica o quê
+- DDL só em `supabase/migrations/*.sql`; `src/shared/db/schema` é espelho (teste de divergência).
+- Toda página e Server Action do admin chama `requireStaff()`; layouts não autorizam.
+- Cliente Auth admin (chave secreta) só em `modules/identity/infrastructure/admin-invitations.ts` (lint).

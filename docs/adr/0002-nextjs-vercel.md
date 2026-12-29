@@ -15,4 +15,5 @@ Next.js 16.5 com App Router, React 19.3 e TypeScript `strict` com `noUncheckedIn
 
 ## Consequências
 - O plano Hobby da Vercel é para uso não comercial: serve para demonstração com dados fictícios. Produção exige Pro (custo em `operations.md`).
-- TypeScript 7 (nativo) é a `latest`: validar a compatibilidade na Fase 1; se houver atrito, travar na última 6.x e atualizar este ADR.
+- TypeScript: **mantido em 5.9.3** (atualização de 2026-12-29). O esqueleto do Next 16.5 e o `eslint-config-next` declaram `typescript ^5`; o TS 7 fica para quando o ecossistema declarar suporte.
+- Next 16.5: `cacheComponents` e `partialPrefetching` ligados; o antigo middleware é `src/proxy.ts`. Todas as rotas renderizam por requisição por causa da CSP com nonce (ADR-0011).

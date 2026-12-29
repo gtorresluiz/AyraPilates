@@ -1,17 +1,22 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
+import { securityHeaders } from './src/shared/security/headers'
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  poweredByHeader: false,
+  reactStrictMode: true,
   turbopack: {
     rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+        as: '*.css',
       },
     },
   },
-};
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders(process.env.NODE_ENV !== 'production') }]
+  },
+}
 
-export default nextConfig;
+export default nextConfig

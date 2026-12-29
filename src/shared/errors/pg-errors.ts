@@ -20,6 +20,8 @@ const RAISABLE: ReadonlySet<AppErrorCode> = new Set<AppErrorCode>([
   'INVALID_TRANSITION',
   'CAPACITY_REACHED',
   'INSUFFICIENT_CREDIT',
+  'NOT_FOUND',
+  'CONFLICT',
 ])
 
 type PgFields = { code?: unknown; constraint_name?: unknown; message?: unknown }

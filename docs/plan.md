@@ -17,6 +17,12 @@ Entregues: `references.md`, `content-gaps.md`, `design-direction.md`, `architect
 7. CI no GitHub Actions: tipos, lint, unitários, integração com Postgres real, E2E de fumaça, axe, build, auditoria de dependências. Preview na Vercel.
 8. `docs/operations.md` com custos conferidos nas páginas oficiais, ambientes, RPO e RTO preliminares.
 
+**Ajustes ao fechar a Fase 1 (2026-12-29):**
+- Base do login do paciente (link mágico, OTP) foi para a Fase 4, junto da área do paciente: sem telas que a usem, seria código sem teste de ponta a ponta.
+- `UnitOfWork` entra na Fase 3, com o primeiro caso de uso que atravessa módulos (agendar).
+- Seed de desenvolvimento: só a clínica e a responsável (`owner:create`); o seed de volume vai para a Fase 3.
+- Preview na Vercel e autenticação real dependem de um projeto Supabase de staging (gratuito), ainda não criado.
+
 ### Fase 2: site público
 Páginas, entrada com a logo, 3D (medalhão e plano B, com capturas), imagens otimizadas, SEO local (metadados, `schema.org` `MedicalBusiness`/`Physiotherapy` conforme o tipo mais adequado, sitemap, OG), FAQ, Privacidade e Termos em rascunho. O agendamento aparece como link para o WhatsApp até a Fase 3. Lighthouse CI com as metas medidas. **Termina com demonstração em preview.**
 
@@ -48,7 +54,7 @@ Revisão de segurança (OWASP), acessibilidade e desempenho; teste de restauraç
 | R1 | Contagem de aparelhos e salas errada → recursos da agenda errados | Média | Alto | Pergunta 1; os recursos são editáveis, mas mudar `sharing` com alocações futuras é bloqueado. Confirmar antes da Fase 3 |
 | R2 | Falta do CREFITO e de textos reais trava a publicação | Alta | Médio | `[PREENCHER` visível; build falha; lista em `content-gaps.md` |
 | R3 | Metas de Lighthouse com 3D ativo no celular intermediário | Média | Médio | 3D fora do hero, carregado depois do conteúdo, DPR limitado, poster estático; medir cedo na Fase 2 e cortar o que for preciso |
-| R4 | TypeScript 7 incompatível com alguma ferramenta | Média | Baixo | Teste no início da Fase 1; fallback para a 6.x |
+| R4 | TypeScript 7 incompatível com alguma ferramenta | — | — | Resolvido: mantido o TS 5.9 (ADR-0002) |
 | R5 | Supabase gratuito pausa por inatividade e quebra a demonstração | Alta | Baixo | Aviso no `operations.md`; produção só no Pro |
 | R6 | Custos de produção (Vercel Pro, Supabase Pro, domínio) não aprovados | Média | Alto | Pergunta 3; sem dados reais antes da aprovação |
 | R7 | Perda da chave de criptografia | Baixa | Crítico | ADR-0006; cópias offline; teste de restauração inclui a chave |

@@ -8,7 +8,8 @@ export const ERROR_MESSAGES = {
   FORBIDDEN: 'Seu acesso não permite fazer isso. Se precisar, fale com a responsável pela clínica.',
   NOT_FOUND: 'Não encontramos o que você procurou. Pode ter sido removido.',
   RATE_LIMITED: 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.',
-  IDEMPOTENCY_CONFLICT: 'Esse pedido já foi enviado com outros dados. Recarregue a página e tente de novo.',
+  IDEMPOTENCY_CONFLICT:
+    'Esse pedido já foi enviado com outros dados. Recarregue a página e tente de novo.',
   STALE_VERSION:
     'Alguém alterou este registro enquanto você editava. Veja a versão atual antes de salvar.',
   INVALID_TRANSITION: 'Essa mudança não é possível no estado atual do agendamento.',

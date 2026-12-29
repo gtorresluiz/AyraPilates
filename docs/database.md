@@ -586,7 +586,7 @@ Na Fase 3, um seed de volume (5 anos, cerca de 2 mil pacientes e 60 mil sessões
 - Ativada e **forçada** (`force row level security`) em toda tabela do schema `public` desde a primeira migration. O teste de isolamento enumera `pg_tables` e falha se alguma tabela não tiver RLS ou não tiver política.
 - Funções auxiliares `stable`, `security definer`, com `search_path = ''`:
   - `app.current_clinic_id()` lê `auth.jwt()->>'clinic_id'`.
-  - `app.has_role(role)` lê as claims e confere `memberships` ativas (não revogadas).
+  - `app.has_role(role)` confere `memberships` ativas (não revogadas) na clínica da sessão e exige `aal2` para `owner` e `therapist`. Não lê papel do JWT.
   - `app.is_aal2()`.
   - `app.is_care_team(patient_id)`.
   - `app.current_patient_id()` resolve o paciente ligado a `auth.uid()`.
@@ -599,7 +599,7 @@ Na Fase 3, um seed de volume (5 anos, cerca de 2 mil pacientes e 60 mil sessões
 
 ## 11. Migrations
 
-- Drizzle Kit gera o DDL das tabelas. Constraints `exclude`, triggers, funções, políticas e grants ficam em migrations SQL escritas à mão, na mesma sequência numerada e revisadas no PR.
+- Todo o DDL é SQL escrito à mão em `supabase/migrations` (ADR-0010). O schema Drizzle é espelho tipado, conferido por teste de divergência.
 - Só para frente. Nunca editar uma migration aplicada; correção é migration nova.
 - Compatíveis com a versão anterior do app: expandir (coluna nova anulável), migrar (backfill), contrair (remover no deploy seguinte).
 - Seed de desenvolvimento: pacientes com nomes obviamente fictícios ("Paciente Teste 0001", e-mails `@exemplo.test`, telefones `+55 11 90000-0001`), volume configurável. **Recusa rodar** se `APP_ENV = production` ou se a URL do banco for a de produção.

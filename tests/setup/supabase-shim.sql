@@ -18,6 +18,13 @@ create table auth.users (
   created_at timestamptz not null default now()
 );
 
+-- Refresh-token sessions (subset of the real table).
+create table auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
 create function auth.jwt() returns jsonb
 language sql stable as $$
   select coalesce(

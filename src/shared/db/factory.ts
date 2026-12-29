@@ -50,7 +50,9 @@ export function createUserScopedDb(url: string, opts: { max?: number } = {}): Us
                    set_config('app.correlation_id', ${meta.correlationId}, true)`,
       )
       // Role names cannot be bound parameters; both values are literals here.
-      await tx.execute(role === 'authenticated' ? sql`set local role authenticated` : sql`set local role anon`)
+      await tx.execute(
+        role === 'authenticated' ? sql`set local role authenticated` : sql`set local role anon`,
+      )
       return fn(tx)
     })
   }

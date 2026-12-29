@@ -11,12 +11,14 @@ describe('redact', () => {
   })
 
   it('drops sensitive keys whatever the value', () => {
-    expect(redact({ name: 'Ana', email: 'x', id: 'abc', nested: { notes: 'dor lombar' } })).toEqual({
-      name: REDACTED,
-      email: REDACTED,
-      id: 'abc',
-      nested: { notes: REDACTED },
-    })
+    expect(redact({ name: 'Ana', email: 'x', id: 'abc', nested: { notes: 'dor lombar' } })).toEqual(
+      {
+        name: REDACTED,
+        email: REDACTED,
+        id: 'abc',
+        nested: { notes: REDACTED },
+      },
+    )
   })
 
   it('keeps UUIDs and timestamps intact', () => {

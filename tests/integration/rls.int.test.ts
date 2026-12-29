@@ -9,7 +9,9 @@ const FUNCTION_ONLY = new Set(['rate_limits'])
 /** The tenant root itself: isolated by its own id. */
 const TENANT_ROOT = 'clinics'
 
-async function publicTables(): Promise<{ name: string; rls: boolean; forced: boolean; policies: number; comment: string | null }[]> {
+async function publicTables(): Promise<
+  { name: string; rls: boolean; forced: boolean; policies: number; comment: string | null }[]
+> {
   return admin()`
     select c.relname as name, c.relrowsecurity as rls, c.relforcerowsecurity as forced,
            (select count(*)::int from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname) as policies,
@@ -27,7 +29,10 @@ describe('RLS coverage (enumerates every table)', () => {
 
   it('every public table has a policy or is explicitly function-only', async () => {
     const bad = (await publicTables())
-      .filter((t) => t.policies === 0 && !(FUNCTION_ONLY.has(t.name) && t.comment === 'rls:function-only'))
+      .filter(
+        (t) =>
+          t.policies === 0 && !(FUNCTION_ONLY.has(t.name) && t.comment === 'rls:function-only'),
+      )
       .map((t) => t.name)
     expect(bad).toEqual([])
   })
@@ -38,7 +43,9 @@ describe('RLS coverage (enumerates every table)', () => {
       where t.table_schema = 'public' and t.table_type = 'BASE TABLE'
         and not exists (select 1 from information_schema.columns c
                         where c.table_schema = 'public' and c.table_name = t.table_name and c.column_name = 'clinic_id')`
-    const unscoped = rows.map((r) => r.table_name).filter((n) => n !== TENANT_ROOT && !FUNCTION_ONLY.has(n))
+    const unscoped = rows
+      .map((r) => r.table_name)
+      .filter((n) => n !== TENANT_ROOT && !FUNCTION_ONLY.has(n))
     expect(unscoped).toEqual([])
   })
 
@@ -85,7 +92,15 @@ describe('tenant isolation (clinic A never sees or writes clinic B)', () => {
       })
       expect({ table: table_name, visible }).toEqual({ table: table_name, visible: 0 })
       // Sanity: the data exists for B (otherwise the check proves nothing).
-      if (['clinic_settings', 'memberships', 'staff_profiles', 'audit_log', 'idempotency_keys'].includes(table_name)) {
+      if (
+        [
+          'clinic_settings',
+          'memberships',
+          'staff_profiles',
+          'audit_log',
+          'idempotency_keys',
+        ].includes(table_name)
+      ) {
         expect(total).toBeGreaterThan(0)
       }
     }
@@ -108,7 +123,9 @@ describe('tenant isolation (clinic A never sees or writes clinic B)', () => {
     )
 
     const updated = await db().withUser(ownerA.claims, meta(), (tx) =>
-      tx.execute(sql`update public.clinic_settings set waitlist_enabled = false where clinic_id = ${clinicB} returning clinic_id`),
+      tx.execute(
+        sql`update public.clinic_settings set waitlist_enabled = false where clinic_id = ${clinicB} returning clinic_id`,
+      ),
     )
     expect(updated).toHaveLength(0)
   })

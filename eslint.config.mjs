@@ -18,15 +18,36 @@ const FRAMEWORK_AND_INFRA = [
   { name: 'postgres', message: 'Persistência fica em infrastructure.' },
 ]
 const FRAMEWORK_AND_INFRA_PATTERNS = [
-  { group: ['next/*', 'react/*', 'react-dom', 'react-dom/*'], message: 'domain é TypeScript puro.' },
-  { group: ['drizzle-orm/*', '@supabase/*'], message: 'Persistência e auth ficam em infrastructure.' },
-  { group: ['@/shared/db', '@/shared/db/*', '@/shared/auth', '@/shared/auth/*', '@/shared/config/*'], message: 'domain não conhece banco, sessão nem ambiente.' },
+  {
+    group: ['next/*', 'react/*', 'react-dom', 'react-dom/*'],
+    message: 'domain é TypeScript puro.',
+  },
+  {
+    group: ['drizzle-orm/*', '@supabase/*'],
+    message: 'Persistência e auth ficam em infrastructure.',
+  },
+  {
+    group: [
+      '@/shared/db',
+      '@/shared/db/*',
+      '@/shared/auth',
+      '@/shared/auth/*',
+      '@/shared/config/*',
+    ],
+    message: 'domain não conhece banco, sessão nem ambiente.',
+  },
 ]
 
 const SERVICE_DB = {
   group: ['@/shared/db/service', '**/shared/db/service'],
   message:
     'Conexão privilegiada (ignora RLS): só em app/api/internal, scripts e modules/*/infrastructure/jobs (ADR-0003).',
+}
+
+const ADMIN_AUTH = {
+  group: ['@/shared/auth/admin-client', '**/shared/auth/admin-client'],
+  message:
+    'Cliente Auth admin (chave secreta): só em modules/identity/infrastructure/admin-invitations, scripts e jobs.',
 }
 
 export default defineConfig([
@@ -49,7 +70,10 @@ export default defineConfig([
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
       'no-console': ['error', { allow: ['error'] }],
     },
   },
@@ -62,12 +86,42 @@ export default defineConfig([
       'import/resolver': { typescript: { alwaysTryTypes: true } },
       'boundaries/include': ['src/**/*'],
       'boundaries/elements': [
-        { type: 'domain', partialMatch: false, pattern: 'src/modules/*/domain/**', capture: ['module'] },
-        { type: 'application', partialMatch: false, pattern: 'src/modules/*/application/**', capture: ['module'] },
-        { type: 'jobs', partialMatch: false, pattern: 'src/modules/*/infrastructure/jobs/**', capture: ['module'] },
-        { type: 'infrastructure', partialMatch: false, pattern: 'src/modules/*/infrastructure/**', capture: ['module'] },
-        { type: 'module-ui', partialMatch: false, pattern: 'src/modules/*/ui/**', capture: ['module'] },
-        { type: 'module-index', partialMatch: false, pattern: 'src/modules/*', capture: ['module'] },
+        {
+          type: 'domain',
+          partialMatch: false,
+          pattern: 'src/modules/*/domain/**',
+          capture: ['module'],
+        },
+        {
+          type: 'application',
+          partialMatch: false,
+          pattern: 'src/modules/*/application/**',
+          capture: ['module'],
+        },
+        {
+          type: 'jobs',
+          partialMatch: false,
+          pattern: 'src/modules/*/infrastructure/jobs/**',
+          capture: ['module'],
+        },
+        {
+          type: 'infrastructure',
+          partialMatch: false,
+          pattern: 'src/modules/*/infrastructure/**',
+          capture: ['module'],
+        },
+        {
+          type: 'module-ui',
+          partialMatch: false,
+          pattern: 'src/modules/*/ui/**',
+          capture: ['module'],
+        },
+        {
+          type: 'module-index',
+          partialMatch: false,
+          pattern: 'src/modules/*',
+          capture: ['module'],
+        },
         { type: 'shared-pure', partialMatch: false, pattern: 'src/shared/{errors,time}/**' },
         { type: 'shared', partialMatch: false, pattern: 'src/shared/**' },
         { type: 'app', partialMatch: false, pattern: 'src' },
@@ -85,7 +139,12 @@ export default defineConfig([
               from: { element: { type: 'domain' } },
               allow: {
                 to: [
-                  { element: { type: 'domain', captured: { module: '{{ from.element.captured.module }}' } } },
+                  {
+                    element: {
+                      type: 'domain',
+                      captured: { module: '{{ from.element.captured.module }}' },
+                    },
+                  },
                   { element: { type: 'shared-pure' } },
                 ],
               },
@@ -94,7 +153,12 @@ export default defineConfig([
               from: { element: { type: 'application' } },
               allow: {
                 to: [
-                  { element: { types: ['domain', 'application'], captured: { module: '{{ from.element.captured.module }}' } } },
+                  {
+                    element: {
+                      types: ['domain', 'application'],
+                      captured: { module: '{{ from.element.captured.module }}' },
+                    },
+                  },
                   { element: { type: 'shared-pure' } },
                   { element: { type: 'module-index' } },
                 ],
@@ -118,7 +182,12 @@ export default defineConfig([
               from: { element: { type: 'module-ui' } },
               allow: {
                 to: [
-                  { element: { types: ['domain', 'module-ui'], captured: { module: '{{ from.element.captured.module }}' } } },
+                  {
+                    element: {
+                      types: ['domain', 'module-ui'],
+                      captured: { module: '{{ from.element.captured.module }}' },
+                    },
+                  },
                   { element: { types: ['shared', 'shared-pure', 'module-index'] } },
                 ],
               },
@@ -136,7 +205,9 @@ export default defineConfig([
             // Adapters reach modules only through their public index.
             {
               from: { element: { type: 'app' } },
-              allow: { to: { element: { types: ['app', 'module-index', 'shared', 'shared-pure'] } } },
+              allow: {
+                to: { element: { types: ['app', 'module-index', 'shared', 'shared-pure'] } },
+              },
             },
             {
               from: { element: { types: ['shared', 'shared-pure'] } },
@@ -150,16 +221,31 @@ export default defineConfig([
 
   // Domain: no framework, persistence or validation libraries.
   {
-    files: ['src/modules/*/domain/**/*.{ts,tsx}', 'src/shared/errors/**/*.ts', 'src/shared/time/**/*.ts'],
+    files: [
+      'src/modules/*/domain/**/*.{ts,tsx}',
+      'src/shared/errors/**/*.ts',
+      'src/shared/time/**/*.ts',
+    ],
     rules: {
-      'no-restricted-imports': ['error', { paths: FRAMEWORK_AND_INFRA, patterns: FRAMEWORK_AND_INFRA_PATTERNS }],
+      'no-restricted-imports': [
+        'error',
+        { paths: FRAMEWORK_AND_INFRA, patterns: FRAMEWORK_AND_INFRA_PATTERNS },
+      ],
     },
   },
 
-  // Privileged connection: banned everywhere ...
+  // Privileged connection and Auth admin client: banned everywhere ...
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/modules/*/domain/**', 'src/shared/errors/**', 'src/shared/time/**'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [SERVICE_DB, ADMIN_AUTH] }] },
+  },
+  // The invite adapter needs the Auth admin API, never the privileged DB.
+  {
+    files: [
+      'src/modules/identity/infrastructure/admin-invitations.ts',
+      'src/shared/auth/admin-client.ts',
+    ],
     rules: { 'no-restricted-imports': ['error', { patterns: [SERVICE_DB] }] },
   },
   // ... except where it belongs.

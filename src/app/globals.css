@@ -1,26 +1,117 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens (docs/design-direction.md). Brand values first, then semantic
+ * tokens that components use. Components never reference brand values directly.
+ * Contrast ratios are against --color-surface (cream) unless noted.
+ */
+
+@theme {
+  /* Brand (sampled from the logo, the business card and the studio) */
+  --color-creme: #f1f1e8;
+  --color-tinta: #11100e;
+  --color-tinta-suave: #57524b; /* 6.8:1 */
+  --color-areia: #ede3d7;
+  --color-argila: #d6b9ab; /* decorative only: 1.6:1 as text */
+  --color-madeira: #95623f; /* large text only: 4.5:1 */
+  --color-madeira-700: #7a4a2c; /* links, focus: 6.5:1 */
+  --color-grafite: #1e1d1b;
+  --color-linha: #cfc8ba; /* decorative rules, not control borders */
+  --color-linha-controle: #857d6e; /* control borders: 3.6:1 */
+  --color-branco: #ffffff;
+
+  /* State (always paired with text or icon) */
+  --color-sucesso: #4a6347;
+  --color-alerta: #8a5a12;
+  --color-erro: #9e3b2c;
+  --color-info: #3b5468;
+
+  /* Semantic */
+  --color-surface: var(--color-creme);
+  --color-surface-raised: var(--color-branco);
+  --color-surface-muted: var(--color-areia);
+  --color-ink: var(--color-tinta);
+  --color-ink-muted: var(--color-tinta-suave);
+  --color-accent: var(--color-madeira-700);
+  --color-rule: var(--color-linha);
+  --color-control-border: var(--color-linha-controle);
+  --color-focus: var(--color-madeira-700);
+
+  /* Typography */
+  --font-display: var(--font-bodoni), 'Bodoni Moda', Georgia, serif;
+  --font-sans: var(--font-hanken), 'Hanken Grotesk', system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1.0625rem; /* 17px body */
+  --text-base--line-height: 1.55;
+  --text-lg: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
+  --text-lg--line-height: 1.45;
+  --text-xl: clamp(1.4375rem, 1.25rem + 0.8vw, 1.875rem);
+  --text-xl--line-height: 1.25;
+  --text-2xl: clamp(1.8rem, 1.45rem + 1.5vw, 2.6rem);
+  --text-2xl--line-height: 1.15;
+  --text-3xl: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem);
+  --text-3xl--line-height: 1.05;
+  --text-4xl: clamp(2.8rem, 1.8rem + 4.5vw, 5.5rem);
+  --text-4xl--line-height: 1;
+
+  /* Shape: square by default; the arch is the special form */
+  --radius-xs: 2px;
+  --radius-arch: 9999px 9999px 0 0;
+
+  /* Elevation: only for real layers (menus, dialogs, drag) */
+  --shadow-layer: 0 1px 2px rgb(17 16 14 / 0.08), 0 8px 24px -8px rgb(17 16 14 / 0.18);
+
+  /* Motion */
+  --ease-carriage: cubic-bezier(0.22, 0.9, 0.24, 1); /* spring-like, no overshoot */
+  --duration-quick: 160ms;
+  --duration-ui: 200ms;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  /* Tabular figures wherever times and money show up. */
+  .tabular,
+  time,
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-argila);
+    color: var(--color-tinta);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }

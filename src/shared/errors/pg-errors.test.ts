@@ -12,15 +12,17 @@ describe('mapPgError', () => {
   })
 
   it('maps trigger-raised app codes only when allowed', () => {
-    expect(mapPgError(wrap({ code: 'P0001', message: 'app:INVALID_TRANSITION from x' }))?.error.code).toBe(
-      'INVALID_TRANSITION',
-    )
+    expect(
+      mapPgError(wrap({ code: 'P0001', message: 'app:INVALID_TRANSITION from x' }))?.error.code,
+    ).toBe('INVALID_TRANSITION')
     expect(mapPgError(wrap({ code: 'P0001', message: 'app:SLOT_TAKEN forged' }))).toBeUndefined()
   })
 
   it('maps insufficient privilege and generic unique violations', () => {
     expect(mapPgError(wrap({ code: '42501' }))?.error.code).toBe('FORBIDDEN')
-    expect(mapPgError(wrap({ code: '23505', constraint_name: 'other' }))?.error.code).toBe('CONFLICT')
+    expect(mapPgError(wrap({ code: '23505', constraint_name: 'other' }))?.error.code).toBe(
+      'CONFLICT',
+    )
   })
 
   it('returns undefined for non-database errors', () => {

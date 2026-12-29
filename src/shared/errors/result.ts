@@ -7,7 +7,10 @@ export type AppError<C extends AppErrorCode = AppErrorCode> = {
 }
 
 export type Ok<T> = { readonly ok: true; readonly value: T }
-export type Err<C extends AppErrorCode = AppErrorCode> = { readonly ok: false; readonly error: AppError<C> }
+export type Err<C extends AppErrorCode = AppErrorCode> = {
+  readonly ok: false
+  readonly error: AppError<C>
+}
 export type Result<T, C extends AppErrorCode = AppErrorCode> = Ok<T> | Err<C>
 
 export const ok = <T>(value: T): Ok<T> => ({ ok: true, value })

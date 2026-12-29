@@ -24,6 +24,8 @@ const files: Record<string, string> = {
   [`${A}/infrastructure/repo.ts`]: `import { run } from '../application/use-case'\nexport const thing = run\n`,
   [`${A}/infrastructure/bad-service.ts`]: `import { withSystem } from '@/shared/db/service'\nexport const w = withSystem\n`,
   [`${A}/infrastructure/jobs/ok-service.ts`]: `import { withSystem } from '@/shared/db/service'\nexport const w = withSystem\n`,
+  [`${A}/infrastructure/bad-admin.ts`]: `import { supabaseAdmin } from '@/shared/auth/admin-client'\nexport const a = supabaseAdmin\n`,
+  [`${APP}/bad-admin.ts`]: `import { supabaseAdmin } from '@/shared/auth/admin-client'\nexport const a = supabaseAdmin\n`,
   [`${A}/index.ts`]: `export { run } from './application/use-case'\n`,
   [`${B}/domain/other.ts`]: `export const other = 2\n`,
   [`${B}/index.ts`]: `export { other } from './domain/other'\n`,
@@ -91,5 +93,10 @@ describe('architecture lint', () => {
 
   it('bans the privileged connection outside jobs', () => {
     expect(errorsOf('zzlinta/infrastructure/bad-service.ts')).toContain('no-restricted-imports')
+  })
+
+  it('bans the Auth admin client (secret key) outside the invite adapter', () => {
+    expect(errorsOf('zzlinta/infrastructure/bad-admin.ts')).toContain('no-restricted-imports')
+    expect(errorsOf('app/zzlint/bad-admin.ts')).toContain('no-restricted-imports')
   })
 })

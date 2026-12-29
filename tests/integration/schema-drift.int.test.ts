@@ -11,7 +11,9 @@ afterAll(closeAll)
  * when nullability differs.
  */
 describe('Drizzle schema mirrors the migrated database', () => {
-  const tables = (Object.values(schema) as unknown[]).filter((v): v is PgTable => v instanceof PgTable)
+  const tables = (Object.values(schema) as unknown[]).filter(
+    (v): v is PgTable => v instanceof PgTable,
+  )
 
   it('has a mirror for every public table and no extra mirrors', async () => {
     const rows = await admin()<{ table_name: string }[]>`
@@ -22,14 +24,17 @@ describe('Drizzle schema mirrors the migrated database', () => {
     expect(mirrored).toEqual(db)
   })
 
-  it.each(tables.map((t) => [getTableConfig(t).name, t] as const))('%s: columns and nullability match', async (name, table) => {
-    const rows = await admin()<{ column_name: string; is_nullable: 'YES' | 'NO' }[]>`
+  it.each(tables.map((t) => [getTableConfig(t).name, t] as const))(
+    '%s: columns and nullability match',
+    async (name, table) => {
+      const rows = await admin()<{ column_name: string; is_nullable: 'YES' | 'NO' }[]>`
       select column_name, is_nullable from information_schema.columns
       where table_schema = 'public' and table_name = ${name} order by column_name`
-    const db = rows.map((r) => `${r.column_name}:${r.is_nullable === 'NO' ? 'not null' : 'null'}`)
-    const mirror = getTableConfig(table)
-      .columns.map((c) => `${c.name}:${c.notNull ? 'not null' : 'null'}`)
-      .sort()
-    expect(mirror).toEqual(db)
-  })
+      const db = rows.map((r) => `${r.column_name}:${r.is_nullable === 'NO' ? 'not null' : 'null'}`)
+      const mirror = getTableConfig(table)
+        .columns.map((c) => `${c.name}:${c.notNull ? 'not null' : 'null'}`)
+        .sort()
+      expect(mirror).toEqual(db)
+    },
+  )
 })

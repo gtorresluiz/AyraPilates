@@ -24,3 +24,9 @@ Precisamos de constraints fortes (exclusão com gist), RLS, Auth, Storage e dado
 - Um `set_config` por transação (custo desprezível).
 - Os testes de RLS rodam contra o Postgres real com JWTs de teste de cada papel.
 - A migração para Drizzle 1.0 fica para quando sair a versão estável.
+
+## Atualização (2026-12-29, Fase 1)
+- **Papel de login `app_user`** (`NOINHERIT`, membro de `authenticated` e `anon`): sozinho não tem privilégio nenhum. A `DATABASE_URL` da aplicação usa esse papel; esquecer o `set local role` faz a consulta falhar em vez de escapar do RLS. A senha é definida por ambiente, fora das migrations (`docs/operations.md`).
+- **Papéis lidos de `memberships`, não do JWT.** O Custom Access Token Hook só acrescenta `clinic_id`. `app.has_role` consulta `memberships` a cada consulta (revogação imediata) e exige `aal2` para `owner` e `therapist`.
+- **Auditoria por trigger** (`app.audit_row`) em toda tabela com mutação; eventos explícitos (login, MFA, saída, revogação) por `app.audit_event`, com o ator vindo da sessão.
+- Primitivas de UI: Base UI (`@base-ui/react`) para componentes com comportamento complexo; os componentes simples (botão, campo, aviso) são próprios, em `src/shared/ui`.

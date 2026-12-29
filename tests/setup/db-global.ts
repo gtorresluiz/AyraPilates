@@ -50,7 +50,8 @@ export default async function setup(project: TestProject) {
 
   const sql = connect(superUrl, 1)
   try {
-    await applyMigrations(sql, { shim: !external })
+    // `supabase start` already applied the migrations to an external database.
+    if (!external) await applyMigrations(sql, { shim: true })
     await sql.unsafe(`alter role app_user with login password '${APP_USER_PASSWORD}'`)
   } finally {
     await sql.end()

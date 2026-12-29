@@ -137,7 +137,9 @@ Detalhes em ADR-0003. Resumo:
 - Convites: o `owner` convida; o convidado define a senha e configura o MFA no primeiro acesso. Não existe cadastro aberto.
 - Primeiro `owner`: `pnpm owner:create`, que lê `OWNER_EMAIL` e `OWNER_INITIAL_PASSWORD` do ambiente, cria o usuário, força a troca da senha e do MFA no primeiro login e se recusa a rodar se já existir um `owner`.
 - Paciente: link mágico ou código de 6 dígitos (OTP) por e-mail. A sessão de paciente nunca alcança `/admin`.
-- Papel e clínica no JWT via Custom Access Token Hook do Supabase (claims `clinic_id`, `app_role`). As políticas leem o JWT por desempenho e conferem `memberships` nas operações sensíveis, porque um papel revogado ainda pode estar num JWT válido por até 1 h. Sessões têm duração curta no admin, e o "encerrar sessões" revoga os refresh tokens.
+- Clínica no JWT via Custom Access Token Hook do Supabase (claim `clinic_id`). **Papéis não vão no JWT:** `app.has_role` lê `memberships` em toda consulta, então revogar vale na hora. Revogar também apaga `auth.sessions` da pessoa (fim dos refresh tokens), na mesma transação (`app.revoke_membership`). Tokens de acesso duram 15 min.
+- Camada de acesso: `requireStaff()` (`src/shared/auth/staff.ts`) em toda página e Server Action do admin; decide entre entrar, sem acesso, verificação MFA, sem permissão ou liberar. Layouts não são fronteira de segurança.
+- Primeiro acesso com senha criada por script: `app_metadata.must_change_password` leva a `/admin/nova-senha` antes de qualquer outra tela.
 - Proxy (o antigo middleware, renomeado no Next 16; confirmar na versão instalada) só renova a sessão e redireciona. **Nunca autoriza.**
 
 ## 7. Agenda (resumo; detalhes em `database.md`)
@@ -164,7 +166,7 @@ Isso não depende do cron da Vercel, que no plano Hobby roda no máximo uma vez 
 ## 10. Observabilidade
 
 - Logs JSON com `level`, `msg`, `correlationId`, `clinicId`, `userId` (UUID interno, não e-mail), `route`, `durationMs` e `errorCode`. Um redator remove chaves conhecidas (`email`, `phone`, `cpf`, `name`, `notes`, `body`) e valores com aparência de e-mail, CPF ou telefone.
-- Sentry com `sendDefaultPii: false`, `beforeSend` usando o mesmo redator, sem Session Replay e sem breadcrumbs de entrada de formulário. Sem analytics em `/admin` e `/conta`.
+- Sentry com `sendDefaultPii: false`, `beforeSend` usando o mesmo redator (e removendo usuário, cookies, cabeçalhos e query string), sem tracing, sem Session Replay e sem breadcrumbs. Desligado sem DSN (`src/shared/observability/sentry-options.ts`). Sem analytics em `/admin` e `/conta`. Upload de source maps (`withSentryConfig`) fica para quando houver projeto e token do Sentry.
 - No site público, se houver analytics, ele é sem cookies e só em `(site)`. Decisão adiada; não está no escopo.
 
 ## 11. Segurança transversal
