@@ -1,0 +1,61 @@
+# Plano das fases e riscos
+
+Cada fase tem uma branch (`phase-N/<nome>`), PRs pequenos com Conventional Commits e capturas de tela, e termina com o CI verde e um resumo curto. A ordem segue o briefing com dois ajustes, justificados abaixo.
+
+## Fases
+
+### Fase 0: descoberta e projeto (esta)
+Entregues: `references.md`, `content-gaps.md`, `design-direction.md`, `architecture.md`, `database.md`, `security.md`, ADRs 0001–0009, este plano e o `CLAUDE.md`. **Parada para aprovação.**
+
+### Fase 1: fundação
+1. Repositório (`pnpm`, Node 22 LTS), Next 16.5, TS `strict` + `noUncheckedIndexedAccess`, ESLint flat com fronteiras, Prettier, Vitest e Playwright configurados.
+2. Validação de env com Zod, `.env.example` comentado, varredura de segredos (gitleaks) no CI.
+3. Supabase CLI local; primeira migration com extensões, `clinics`, `clinic_settings`, `memberships`, `staff_profiles`, `audit_log`, `idempotency_keys`, `rate_limits`, funções `app.*` e RLS forçada. Teste de isolamento que enumera as tabelas.
+4. `userDb` e `serviceDb` (ADR-0003), `UnitOfWork`, `Result`, erros traduzidos, logger com redator, Sentry.
+5. Auth da equipe: login, MFA TOTP obrigatório, convite, recuperação de senha, encerrar sessões, script `owner:create`. Paciente: link mágico e OTP (só a base).
+6. Tokens e componentes base, `/dev/ui` (404 em produção). Decisão tipográfica com a logo vetorizada lado a lado (**aqui mostro original × SVG para aprovação**).
+7. CI no GitHub Actions: tipos, lint, unitários, integração com Postgres real, E2E de fumaça, axe, build, auditoria de dependências. Preview na Vercel.
+8. `docs/operations.md` com custos conferidos nas páginas oficiais, ambientes, RPO e RTO preliminares.
+
+### Fase 2: site público
+Páginas, entrada com a logo, 3D (medalhão e plano B, com capturas), imagens otimizadas, SEO local (metadados, `schema.org` `MedicalBusiness`/`Physiotherapy` conforme o tipo mais adequado, sitemap, OG), FAQ, Privacidade e Termos em rascunho. O agendamento aparece como link para o WhatsApp até a Fase 3. Lighthouse CI com as metas medidas. **Termina com demonstração em preview.**
+
+### Fase 3: agenda
+1. Domínio puro e testes primeiro: disponibilidade, transições, recorrência, regras de prazo e fuso.
+2. Migrations da agenda com as constraints e os testes de concorrência (20 → 1 e N vagas → N).
+3. Catálogo: serviços, profissionais, salas, aparelhos, expediente, bloqueios, feriados.
+4. Pacientes: tabela no servidor, ficha, duplicados, CSV auditado.
+5. Calendário do admin: dia (celular primeiro), semana, mês e lista; arrastar com alternativa por teclado e formulário; conflito antes de salvar com sugestões.
+6. Agendamento online (site) + `api/v1` + OpenAPI + `.ics` + link de remarcar.
+
+### Fase 4: operação
+Hoje, pacotes e livro-razão, financeiro, notificações (outbox, Resend, modelos, `wa.me`), área do paciente, materiais e CMS.
+
+### Fase 5: clínico e indicadores
+Prontuário com criptografia, imutabilidade e adendos; consentimentos versionados; direitos do titular; indicadores com definição e drill-down.
+
+### Fase 6: pré-lançamento
+Revisão de segurança (OWASP), acessibilidade e desempenho; teste de restauração registrado; guia ilustrado para a Mayara; README; runbook; lista final de pendências.
+
+### Ajustes propostos à ordem
+- **A criptografia de campo (ADR-0006) entra na Fase 3**, junto com `patients`, porque o CPF é cifrado desde o primeiro cadastro. Fazer isso depois exigiria migrar dados já em claro.
+- **O seed de volume para o `EXPLAIN ANALYZE` entra na Fase 3**, não na 6, para que os índices nasçam certos.
+
+## Riscos
+
+| # | Risco | Prob. | Impacto | Mitigação |
+|---|---|---|---|---|
+| R1 | Contagem de aparelhos e salas errada → recursos da agenda errados | Média | Alto | Pergunta 1; os recursos são editáveis, mas mudar `sharing` com alocações futuras é bloqueado. Confirmar antes da Fase 3 |
+| R2 | Falta do CREFITO e de textos reais trava a publicação | Alta | Médio | `[PREENCHER` visível; build falha; lista em `content-gaps.md` |
+| R3 | Metas de Lighthouse com 3D ativo no celular intermediário | Média | Médio | 3D fora do hero, carregado depois do conteúdo, DPR limitado, poster estático; medir cedo na Fase 2 e cortar o que for preciso |
+| R4 | TypeScript 7 incompatível com alguma ferramenta | Média | Baixo | Teste no início da Fase 1; fallback para a 6.x |
+| R5 | Supabase gratuito pausa por inatividade e quebra a demonstração | Alta | Baixo | Aviso no `operations.md`; produção só no Pro |
+| R6 | Custos de produção (Vercel Pro, Supabase Pro, domínio) não aprovados | Média | Alto | Pergunta 3; sem dados reais antes da aprovação |
+| R7 | Perda da chave de criptografia | Baixa | Crítico | ADR-0006; cópias offline; teste de restauração inclui a chave |
+| R8 | Interpretação jurídica (guarda, bases legais, publicidade de preço, assinatura do prontuário) | Média | Alto | Itens ⚖️ em `security.md`; validar antes de dados reais |
+| R9 | Logo só em bitmap: vetorização imperfeita | Média | Médio | Pergunta 5; comparação lado a lado antes de usar |
+| R10 | Fotos em baixa resolução para hero em tela larga | Alta | Baixo | Composição em arco com a foto menor que a tela; pedir fotos novas (G-W6) |
+| R11 | Mudanças rápidas nas APIs (Next 16, Supabase SSR, R3F) | Alta | Médio | Ler a doc da versão instalada antes de cada uso; travar no lockfile |
+| R12 | Complexidade da recorrência ("esta e as próximas") gerar inconsistência de crédito | Média | Alto | Testes de propriedade (saldo = soma do livro-razão após sequências aleatórias de operações) |
+| R13 | A Mayara não conseguir usar o admin no celular | Média | Alto | Tela Hoje e visão de dia projetadas para o celular; sessão de uso com ela ao fim da Fase 3 |
+| R14 | E-mail sem domínio próprio cai em spam ou nem pode ser enviado pelo Resend | Alta | Médio | Pergunta 2 |

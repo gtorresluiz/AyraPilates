@@ -1,0 +1,17 @@
+# Originais de referência: nunca versionar nem servir (ver docs/references.md)
+/referencias/
+
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+.vercel/
+supabase/.temp/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
