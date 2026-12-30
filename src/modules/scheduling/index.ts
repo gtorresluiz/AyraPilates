@@ -38,3 +38,27 @@ export {
   type AgendaSession,
   type SeriesListItem,
 } from './infrastructure/agenda-queries'
+export {
+  publicBook,
+  publicCancel,
+  publicManage,
+  publicReschedule,
+  publicRescheduleSlots,
+  publicServices,
+  publicSlots,
+  type ManageView,
+  type PublicBooking,
+  type PublicGateway,
+  type PublicService,
+} from './application/public-booking'
+export { publicGateway } from './infrastructure/public-gateway'
+export { bookingTokenHash, newBookingToken } from './infrastructure/booking-token'
+export { icsFile, type IcsEvent } from './domain/ics'
+export {
+  availabilityQuerySchema,
+  fieldErrors,
+  publicBookingSchema,
+  publicContactSchema,
+  rescheduleSchema,
+  type PublicBookingInput,
+} from './application/public-schemas'

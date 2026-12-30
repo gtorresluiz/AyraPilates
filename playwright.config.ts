@@ -3,7 +3,8 @@ import { defineConfig, devices } from '@playwright/test'
 const PORT = Number(process.env.E2E_PORT ?? 3123)
 
 /**
- * E2E against the production build (`next start`), as in deployment.
+ * E2E against the production build (`next start`), as in deployment, on the
+ * local stack of tests/e2e-staff/stack.ts (embedded PostgreSQL, auth stand-in).
  * Build first: `pnpm build && pnpm test:e2e`.
  */
 export default defineConfig({
@@ -20,10 +21,14 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Same local stack as the staff suite: /agendar reads the database.
   webServer: {
-    command: `pnpm exec next start -p ${PORT} -H 127.0.0.1`,
+    command:
+      'pnpm exec tsx --conditions=react-server --env-file-if-exists=.env.local tests/e2e-staff/stack.ts',
     url: `http://127.0.0.1:${PORT}/admin/entrar`,
     reuseExistingServer: false,
-    timeout: 60_000,
+    timeout: 180_000,
+    stdout: 'pipe',
+    env: { E2E_STAFF_PORT: String(PORT) },
   },
 })

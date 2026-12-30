@@ -45,8 +45,14 @@ const unique = <T>(xs: readonly T[]) => [...new Set(xs)]
  * Building the search from the catalog
  * ------------------------------------------------------------------------- */
 
-async function requirementsFor(
-  store: AgendaStore,
+/** The reads that availability needs; the agenda store and the public snapshot both provide them. */
+export type AvailabilityReader = Pick<
+  AgendaStore,
+  'policy' | 'service' | 'resourcesFor' | 'calendars'
+>
+
+export async function requirementsFor(
+  store: Pick<AgendaStore, 'resourcesFor'>,
   spec: ServiceSpec,
   scopes: readonly ('session' | 'per_enrollment')[],
   professionalId?: string | null,
@@ -84,7 +90,7 @@ async function requirementsFor(
   return out
 }
 
-function search(
+export function search(
   policy: ClinicPolicy,
   shape: Pick<ServiceSpec, 'durationMinutes' | 'bufferBeforeMinutes' | 'bufferAfterMinutes'>,
   requirements: Requirement[],
@@ -113,7 +119,12 @@ function search(
 }
 
 /** Nearest free starts on the same day and the next two, for error messages. */
-function suggestions(q: SlotSearch, date: LocalDate, target: Date, exclude?: Date): string[] {
+export function suggestions(
+  q: SlotSearch,
+  date: LocalDate,
+  target: Date,
+  exclude?: Date,
+): string[] {
   const near = [
     ...slotsOn(date, q),
     ...slotsOn(addDays(date, 1), q),
@@ -183,27 +194,34 @@ export async function searchSlots(
   actor: Actor,
   input: { serviceId: string; professionalId?: string | null; from: LocalDate; days: number },
 ): Promise<Result<Slot[]>> {
-  return uow(async (store) => {
-    const [policy, spec] = await Promise.all([store.policy(), store.service(input.serviceId)])
-    if (!spec || !spec.active || (actor.kind === 'patient' && !spec.onlineBooking)) {
-      return err('NOT_FOUND')
-    }
-    if (spec.modality !== 'individual') return err('VALIDATION', { reason: 'group_service' })
-    const reqs = await requirementsFor(
-      store,
-      spec,
-      ['session', 'per_enrollment'],
-      input.professionalId,
-    )
-    const ids = unique(reqs.flatMap((r) => r.candidates))
-    const start = new Date(`${input.from}T00:00:00Z`).getTime()
-    const cals = await store.calendars(
-      ids,
-      new Date(start - DAY),
-      new Date(start + (input.days + 1) * DAY),
-    )
-    return ok(slotsBetween(input.from, input.days, search(policy, spec, reqs, cals, actor)))
-  })
+  return uow((store) => findSlots(store, actor, input))
+}
+
+/** Free starts over `days` local days from `from`. Read-only. */
+export async function findSlots(
+  store: AvailabilityReader,
+  actor: Actor,
+  input: { serviceId: string; professionalId?: string | null; from: LocalDate; days: number },
+): Promise<Result<Slot[]>> {
+  const [policy, spec] = await Promise.all([store.policy(), store.service(input.serviceId)])
+  if (!spec || !spec.active || (actor.kind === 'patient' && !spec.onlineBooking)) {
+    return err('NOT_FOUND')
+  }
+  if (spec.modality !== 'individual') return err('VALIDATION', { reason: 'group_service' })
+  const reqs = await requirementsFor(
+    store,
+    spec,
+    ['session', 'per_enrollment'],
+    input.professionalId,
+  )
+  const ids = unique(reqs.flatMap((r) => r.candidates))
+  const start = new Date(`${input.from}T00:00:00Z`).getTime()
+  const cals = await store.calendars(
+    ids,
+    new Date(start - DAY),
+    new Date(start + (input.days + 1) * DAY),
+  )
+  return ok(slotsBetween(input.from, input.days, search(policy, spec, reqs, cals, actor)))
 }
 
 /* ----------------------------------------------------------------------------

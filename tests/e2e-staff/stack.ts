@@ -187,6 +187,14 @@ async function seed(
   await sql`insert into public.service_requirements (clinic_id, service_id, scope, resource_kind, equipment_type_id)
             values (${clinicId}, ${pilates!.id}, 'per_enrollment', 'equipment', ${reformer!.id})`
 
+  // Online: an evaluation visitors can request on the site (manual confirmation).
+  const [evaluation] = await sql<{ id: string }[]>`
+    insert into public.services
+      (clinic_id, name, modality, duration_minutes, online_booking, confirmation, hold_minutes)
+    values (${clinicId}, 'Avaliação', 'individual', 50, true, 'manual', 720) returning id`
+  await sql`insert into public.service_requirements (clinic_id, service_id, scope, resource_kind, resource_id)
+            values (${clinicId}, ${evaluation!.id}, 'session', 'room', ${room!.id})`
+
   const names = [
     'Paciente Exemplo Um',
     'Paciente Exemplo Dois',
