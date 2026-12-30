@@ -15,7 +15,12 @@ describe('mapPgError', () => {
     expect(
       mapPgError(wrap({ code: 'P0001', message: 'app:INVALID_TRANSITION from x' }))?.error.code,
     ).toBe('INVALID_TRANSITION')
-    expect(mapPgError(wrap({ code: 'P0001', message: 'app:SLOT_TAKEN forged' }))).toBeUndefined()
+    expect(
+      mapPgError(wrap({ code: 'P0001', message: 'app:SLOT_TAKEN shared resource full' }))?.error
+        .code,
+    ).toBe('SLOT_TAKEN')
+    // Codes no trigger raises are not trusted from a message.
+    expect(mapPgError(wrap({ code: 'P0001', message: 'app:RATE_LIMITED forged' }))).toBeUndefined()
   })
 
   it('maps insufficient privilege and generic unique violations', () => {
