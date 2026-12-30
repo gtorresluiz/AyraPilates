@@ -2,24 +2,20 @@ import { sql } from 'drizzle-orm'
 import {
   bigint,
   boolean,
-  customType,
   integer,
   jsonb,
   pgEnum,
   pgTable,
   primaryKey,
   text,
-  timestamp,
   uuid,
 } from 'drizzle-orm/pg-core'
+import { bytea, tstz } from './types'
 
 /**
  * Typed mirror of supabase/migrations (the SQL is the source of truth, see
  * ADR-0010). tests/integration/schema-drift.int.test.ts fails if they diverge.
  */
-
-const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' })
-const tstz = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' })
 
 export const appRole = pgEnum('app_role', ['owner', 'receptionist', 'therapist'])
 export type AppRole = (typeof appRole.enumValues)[number]

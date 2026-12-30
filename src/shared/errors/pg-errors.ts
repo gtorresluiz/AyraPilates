@@ -10,6 +10,8 @@ const BY_CONSTRAINT: Readonly<Record<string, AppErrorCode>> = {
   allocations_no_overlap: 'SLOT_TAKEN',
   sessions_capacity_check: 'CAPACITY_REACHED',
   enrollments_patient_no_overlap: 'PATIENT_OVERLAP',
+  enrollments_one_per_session: 'PATIENT_OVERLAP',
+  working_hours_no_overlap: 'CONFLICT',
   idempotency_keys_pkey: 'IDEMPOTENCY_CONFLICT',
 }
 
@@ -18,6 +20,7 @@ const RAISABLE: ReadonlySet<AppErrorCode> = new Set<AppErrorCode>([
   'VALIDATION',
   'FORBIDDEN',
   'INVALID_TRANSITION',
+  'SLOT_TAKEN',
   'CAPACITY_REACHED',
   'INSUFFICIENT_CREDIT',
   'NOT_FOUND',
