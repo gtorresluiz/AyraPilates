@@ -42,6 +42,8 @@ Páginas, entrada com a logo, 3D (medalhão e plano B, com capturas), imagens ot
 5. Calendário do admin: dia (celular primeiro), semana, mês e lista; arrastar com alternativa por teclado e formulário; conflito antes de salvar com sugestões.
 6. Agendamento online (site) + `api/v1` + OpenAPI + `.ics` + link de remarcar.
 
+**Resultado (2026-12-29, branch `phase-3/scheduling`):** os seis itens feitos, mais o job noturno das séries e o seed de volume com os planos em `database.md` §9. O volume derrubou a agenda semanal de 82–90 ms para 12–14 ms (condições `leakproof` sob RLS). Ficam para a Fase 4: o débito de créditos na mesma transação e turmas pelo site (G-O16).
+
 ### Fase 4: operação
 Hoje, pacotes e livro-razão, financeiro, notificações (outbox, Resend, modelos, `wa.me`), área do paciente, materiais e CMS.
 

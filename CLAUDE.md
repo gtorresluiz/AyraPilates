@@ -2,7 +2,7 @@
 
 Site público, área do paciente e `/admin` de uma clínica de pilates e fisioterapia em São Bernardo do Campo. Monólito modular em Next.js com Supabase.
 
-**Estado:** Fases 1 e 2 concluídas localmente (fundação, autenticação da equipe, site público com medalhão 3D). Autenticação real e preview dependem de contas Supabase e Vercel.
+**Estado:** Fases 1 a 3 concluídas localmente (fundação, autenticação da equipe, site público com medalhão 3D, agenda com agendamento online e `api/v1`). Autenticação real e preview dependem de contas Supabase e Vercel.
 
 ## Documentos
 - [docs/plan.md](docs/plan.md): fases e riscos
@@ -37,12 +37,16 @@ Site público, área do paciente e `/admin` de uma clínica de pilates e fisiote
 6. `Idempotency-Key` em toda criação.
 7. `version` com concorrência otimista; `STALE_VERSION` em vez de sobrescrever.
 
+Sob RLS, filtros de período usam comparações de `timestamptz` (leakproof, usam índice), não `&&` de intervalos; ver `docs/database.md` §9.
+
 Datas: `timestamptz` no banco; cálculo e exibição em `America/Sao_Paulo` (configurável). Nunca o fuso do servidor.
 
 ## Comandos
 - `pnpm dev` · `pnpm build` (falha com `[PREENCHER` se `APP_ENV=production`) · `pnpm start`
 - `pnpm typecheck` · `pnpm lint` · `pnpm format`
-- `pnpm test` (unitários e regras de lint) · `pnpm test:integration` (Postgres embutido, ou `TEST_DATABASE_URL`) · `pnpm test:e2e` (depois do build; capturas em `test-results/screens`)
+- `pnpm test` (unitários e regras de lint) · `pnpm test:integration` (Postgres embutido, ou `TEST_DATABASE_URL`) · `pnpm test:e2e` e `pnpm test:e2e:staff` (depois do build; capturas em `test-results/screens`)
+- Os E2E sobem `tests/e2e-staff/stack.ts`: Postgres embutido com seed fictício, um JWKS local no lugar do Supabase Auth e `next start` apontado para eles. Não precisa de Docker.
+- `pnpm db:volume [saida.md]` (5 anos de agenda fictícia e `EXPLAIN` das consultas quentes; rodar ao mexer em consulta ou política da agenda)
 - `pnpm db:start` / `pnpm db:reset` (Supabase CLI, precisa de Docker)
 - `pnpm owner:create` (primeira responsável, lê o ambiente)
 - `pnpm media:build` (fotos de `referencias/` → `public/media`) · `pnpm brand:build` (ícones e OG) · `pnpm medallion:capture` (imagem estática do medalhão; precisa de servidor rodando)

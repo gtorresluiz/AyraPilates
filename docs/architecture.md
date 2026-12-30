@@ -128,7 +128,7 @@ Detalhes em ADR-0003. Resumo:
   ```
   Assim `auth.uid()`, `auth.jwt()` e as políticas RLS valem para o Drizzle exatamente como valeriam para o PostgREST. As claims vêm do JWT da sessão **já verificado** no servidor (`supabase.auth.getClaims()` ou equivalente da versão instalada; nunca de `getSession()` sem verificação).
 - **`serviceDb`**: papel privilegiado que ignora o RLS. Fica em `shared/db/service.ts`, importável **só** de `app/api/internal/**`, de `scripts/**` e de `modules/*/infrastructure/jobs/**`, regra imposta pelo lint. Usado em jobs (expirar pedidos, outbox, lembretes), migrations, seed e no script do primeiro `owner`.
-- **Fluxo público de agendamento** (visitante sem conta): não usa `serviceDb`. Usa funções SQL `security definer` específicas e estreitas (`public_book_slot(...)`, `public_available_slots(...)`), com `search_path` fixo, que validam tudo internamente e só fazem aquilo. O papel `anon` tem `execute` apenas nelas e nenhum acesso direto às tabelas.
+- **Fluxo público de agendamento** (visitante sem conta): não usa `serviceDb`. Usa funções SQL `security definer` específicas e estreitas (`public_booking_snapshot(...)`, `public_book_slot(...)` e as de gerência por token; lista em `database.md` §10), com `search_path` fixo, que validam tudo internamente e só fazem aquilo. O snapshot devolve só intervalos ocupados; os horários livres saem do mesmo domínio puro que o admin usa, então as duas telas nunca divergem. O papel `anon` tem `execute` apenas nelas e nenhum acesso direto às tabelas.
 - A service key do Supabase nunca é importada em código que possa ir para o cliente (`server-only` em todo `shared/db` e `shared/auth/server`).
 
 ## 6. Autenticação e sessão
@@ -151,8 +151,10 @@ Detalhes em ADR-0003. Resumo:
 ## 8. API pública v1
 
 - `GET /api/v1/services`, `GET /api/v1/availability?service&professional&from&to`, `POST /api/v1/bookings` (exige `Idempotency-Key`), `GET/PATCH/DELETE /api/v1/bookings/{token}` (remarcar e cancelar por link seguro).
-- OpenAPI 3.1 gerado dos schemas Zod e servido em `/api/v1/openapi.json`. Zod 4 tem `z.toJSONSchema` nativo; avalio na Fase 3 se basta ou se uso um gerador (por exemplo, `zod-openapi`) na versão compatível.
-- Token de remarcação: aleatório de 32 bytes; no banco só o hash (SHA-256); expira após o horário da sessão.
+- OpenAPI 3.1 servido em `/api/v1/openapi.json`. Os schemas saem de `z.toJSONSchema` (nativo do Zod 4, alvo draft 2020-12, que é o do OpenAPI 3.1): bastou, sem gerador extra.
+- Token de remarcação: aleatório de 32 bytes; no banco só o hash (SHA-256); expira após o horário da sessão. A página `/agendar/gerenciar/<token>` responde com `Referrer-Policy: no-referrer` e `noindex`.
+- **Sem cookie, sem CSRF clássico.** A API não lê sessão: quem age é quem tem o token ou quem cria um pedido novo. Mesmo assim, toda mutação exige `Content-Type: application/json` (um formulário de outro site não consegue enviar) e, se houver `Origin`, que seja a do próprio site. Erros em `application/problem+json`.
+- Mesmos limites e o mesmo Turnstile do formulário do site (ver `security.md` §4).
 
 ## 9. Jobs
 
@@ -160,6 +162,8 @@ Ver ADR-0007. `pg_cron` no Postgres, com duas modalidades:
 
 - **SQL puro** (sem sair do banco): expirar pedidos `pending` vencidos, a cada 5 min.
 - **Chamada HTTP** via `pg_net` para `POST /api/internal/jobs/<nome>` com segredo no cabeçalho: processar o outbox (a cada 1 min) e enviar lembretes (a cada 15 min). O endpoint é idempotente: pega lotes com `FOR UPDATE SKIP LOCKED`, marca tentativas e usa backoff exponencial.
+
+Implementado na Fase 3: `extend-series` (migration `20261229000700_series_job.sql`), diário às 04:41 UTC, chama `POST /api/internal/jobs/extend-series` com `Authorization: Bearer <JOB_SECRET>`. O handler compara o segredo em tempo constante e roda `extendAllSeries` sob a unidade de trabalho de sistema; criar ocorrências que já existem não faz nada (unicidade por série e data).
 
 Isso não depende do cron da Vercel, que no plano Hobby roda no máximo uma vez por dia (conferir em `operations.md`).
 

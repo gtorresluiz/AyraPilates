@@ -96,7 +96,13 @@ OWASP Top 10: revisão item por item na Fase 6, com evidência.
 - Cookies de sessão `httpOnly`, `secure`, `sameSite=lax` e prefixo `__Host-` onde a biblioteca permitir.
 - Zod em toda entrada (formulários, search params, route params, corpo de API, payload de job).
 - Drizzle e SQL parametrizado; nenhuma concatenação de SQL.
-- Rate limiting em Postgres (ADR-0009), com chaves por IP (hash), por e-mail ou telefone (HMAC) e por rota.
+- Rate limiting em Postgres (ADR-0009), com chaves por IP (hash), por e-mail ou telefone (HMAC) e por rota. Agendamento público:
+  - horários: 120 consultas por IP a cada 10 min;
+  - criar pedido: 10 por IP por hora e 5 por contato por dia;
+  - gerenciar pelo link: 30 por IP a cada 10 min;
+  - no banco: no máximo 2 pedidos pendentes por paciente.
+- Turnstile (Cloudflare) no formulário e na API de criação; obrigatório em produção (o servidor não sobe sem `TURNSTILE_SECRET_KEY` e `NEXT_PUBLIC_TURNSTILE_SITE_KEY`). A CSP só libera `challenges.cloudflare.com` quando a chave existe.
+- Link de remarcação: token de 32 bytes, guardado só como hash, apagado ao cancelar e inútil depois do horário. Não aparece em log nem em assunto de e-mail.
 
 ## 5. Prontuário (COFFITO 414/2012)
 
