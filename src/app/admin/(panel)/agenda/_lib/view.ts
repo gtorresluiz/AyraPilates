@@ -96,8 +96,14 @@ export function formatters(timeZone: string) {
       weekday: 'short',
       day: '2-digit',
     }),
+    weekdayNarrow: new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'short' }),
     month: new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', month: 'long', year: 'numeric' }),
     range: new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', day: 'numeric', month: 'long' }),
+    rangeShort: new Intl.DateTimeFormat('pt-BR', {
+      timeZone: 'UTC',
+      day: 'numeric',
+      month: 'short',
+    }),
     full: new Intl.DateTimeFormat('pt-BR', { timeZone, dateStyle: 'full', timeStyle: 'short' }),
   }
 }

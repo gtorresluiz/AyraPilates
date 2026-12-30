@@ -126,8 +126,12 @@ test.describe('booking and conflicts', () => {
     const actions = page.getByRole('group', { name: new RegExp(`Ações para ${patients[2]}`) })
     await actions.getByRole('button', { name: 'Registrar chegada' }).click()
     await expect(page.getByText('O check-in abre uma hora antes do horário.')).toBeVisible()
+    await page.getByText('Cancelar ou registrar falta').click()
     await page.getByLabel(`Motivo, ${patients[2]}`).fill('Paciente pediu para remarcar')
-    await actions.getByRole('button', { name: 'Cancelar' }).click()
+    await page
+      .getByRole('group', { name: `Cancelar ou registrar falta, ${patients[2]}` })
+      .getByRole('button', { name: 'Cancelar inscrição' })
+      .click()
     await expect(page.getByText('Cancelado', { exact: true })).toBeVisible()
   })
 

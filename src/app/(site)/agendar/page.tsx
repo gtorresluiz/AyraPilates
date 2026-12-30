@@ -51,7 +51,23 @@ function Fallback() {
   )
 }
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const WEEKDAY = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'short' })
+const MONTH = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', month: 'short' })
+const bare = (s: string) => s.replace('.', '')
+
+/** Day chip face: weekday, a large number and the month, readable at a glance. */
+function DayFace({ d, muted = false }: { d: string; muted?: boolean }) {
+  const date = new Date(`${d}T00:00:00Z`)
+  return (
+    <>
+      <span className="text-xs">{bare(WEEKDAY.format(date))}</span>
+      <span className={cn('text-xl leading-tight font-medium tabular', muted && 'line-through')}>
+        {Number(d.slice(8))}
+      </span>
+      <span className="text-xs">{bare(MONTH.format(date))}</span>
+    </>
+  )
+}
 
 export default async function BookPage({ searchParams }: PageProps<'/agendar'>) {
   const sp = await searchParams
@@ -128,12 +144,6 @@ export default async function BookPage({ searchParams }: PageProps<'/agendar'>) 
     return `/agendar?${q}#${p.horario ? 'dados' : p.data ? 'horarios' : 'dias'}`
   }
   const f = {
-    day: new Intl.DateTimeFormat('pt-BR', {
-      timeZone: 'UTC',
-      weekday: 'short',
-      day: '2-digit',
-      month: 'short',
-    }),
     long: new Intl.DateTimeFormat('pt-BR', {
       timeZone: 'UTC',
       weekday: 'long',
@@ -208,7 +218,7 @@ export default async function BookPage({ searchParams }: PageProps<'/agendar'>) 
                 <Fallback />
               </div>
             ) : (
-              <ul id="dias" className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-7">
+              <ul id="dias" className="grid grid-cols-5 gap-2 sm:grid-cols-7">
                 {days.map((d) => {
                   const count = byDay.get(d)?.length ?? 0
                   return (
@@ -219,22 +229,22 @@ export default async function BookPage({ searchParams }: PageProps<'/agendar'>) 
                           aria-current={d === day ? 'date' : undefined}
                           className={cn(
                             choice,
-                            'h-full flex-col px-2 py-2 text-sm',
+                            'h-full flex-col gap-0 px-1 py-2',
                             d === day ? chosen : open,
                           )}
                         >
-                          {cap(f.day.format(utcDate(d)))}
+                          <DayFace d={d} />
                           <span className="sr-only">, {count} horários</span>
                         </Link>
                       ) : (
                         <span
                           className={cn(
                             choice,
-                            'h-full flex-col px-2 py-2 text-sm text-ink-muted line-through',
+                            'h-full flex-col gap-0 px-1 py-2 text-ink-muted',
                             'border-rule',
                           )}
                         >
-                          {cap(f.day.format(utcDate(d)))}
+                          <DayFace d={d} muted />
                           <span className="sr-only">, sem horários</span>
                         </span>
                       )}
@@ -247,7 +257,10 @@ export default async function BookPage({ searchParams }: PageProps<'/agendar'>) 
         ) : null}
 
         {service && day && byDay.get(day) ? (
-          <Step n={++n} title={`Horário, ${f.long.format(utcDate(day))}`}>
+          <Step
+            n={++n}
+            title={`Horário, ${f.long.format(utcDate(day)).replace('-feira', '\u2011feira')}`}
+          >
             <ul id="horarios" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {byDay.get(day)!.map((t) => (
                 <li key={t.toISOString()}>

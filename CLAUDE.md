@@ -14,6 +14,7 @@ Site público, área do paciente e `/admin` de uma clínica de pilates e fisiote
 - [docs/security.md](docs/security.md): permissões, LGPD, ameaças, COFFITO
 - [docs/operations.md](docs/operations.md): ambientes, custos, backup, Supabase Auth
 - [docs/adr/](docs/adr/): decisões
+- [docs/hosting-checklist.md](docs/hosting-checklist.md): o que o responsável faz para o preview (contas e painéis)
 
 ## Convenções
 - Interface e documentação em pt-BR; código, tabelas e commits (Conventional Commits) em inglês.

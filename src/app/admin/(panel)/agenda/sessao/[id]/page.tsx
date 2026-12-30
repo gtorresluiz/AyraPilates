@@ -35,10 +35,11 @@ const EVENT_LABELS: Record<Exclude<EnrollmentEvent, 'expire'>, string> = {
   complete: 'Concluir atendimento',
   mark_no_show: 'Marcar falta',
   undo_no_show: 'Desfazer falta',
-  cancel: 'Cancelar',
+  cancel: 'Cancelar inscrição',
 }
 
-const NEEDS_REASON: readonly EnrollmentEvent[] = ['cancel', 'undo_no_show']
+/** Actions that undo a booking sit behind a disclosure, with their reason. */
+const RISKY: readonly EnrollmentEvent[] = ['cancel', 'mark_no_show']
 
 export default async function SessionPage({
   params,
@@ -163,28 +164,35 @@ export default async function SessionPage({
       ) : null}
 
       {scheduled ? (
-        <section
-          aria-labelledby="cancelar"
-          className="flex flex-col gap-3 border-t border-rule pt-6"
-        >
-          <h2 id="cancelar" className="text-xl font-medium">
-            Cancelar {s.modality === 'group' ? 'esta aula' : 'este horário'}
-          </h2>
-          <p className="max-w-prose text-sm text-ink-muted">
-            Cancela para todos os inscritos e libera sala e aparelhos. Feito pela clínica, não conta
-            como cancelamento fora do prazo.
-          </p>
-          <AgendaForm
-            action={cancelSessionAction.bind(null, s.id, s.version)}
-            submitLabel="Cancelar sessão"
-            pendingLabel="Cancelando…"
-            variant="danger"
-            className="max-w-md"
-          >
-            <Field label="Motivo" optional>
-              <input name="reason" maxLength={200} className={inputClass} />
-            </Field>
-          </AgendaForm>
+        <section aria-labelledby="cancelar" className="border-t border-rule pt-4">
+          {/* Cancels for everyone: one more tap to open, then an explicit button. */}
+          <details className="group flex flex-col gap-3">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-2 marker:content-none">
+              <span aria-hidden="true" className="transition-transform group-open:rotate-90">
+                ›
+              </span>
+              <h2 id="cancelar" className="text-xl font-medium">
+                Cancelar {s.modality === 'group' ? 'esta aula' : 'este horário'}
+              </h2>
+            </summary>
+            <div className="flex flex-col gap-3 pt-2">
+              <p className="max-w-prose text-sm text-ink-muted">
+                Cancela para todos os inscritos e libera sala e aparelhos. Feito pela clínica, não
+                conta como cancelamento fora do prazo.
+              </p>
+              <AgendaForm
+                action={cancelSessionAction.bind(null, s.id, s.version)}
+                submitLabel={s.modality === 'group' ? 'Cancelar aula' : 'Cancelar horário'}
+                pendingLabel="Cancelando…"
+                variant="danger"
+                className="max-w-md"
+              >
+                <Field label="Motivo" optional>
+                  <input name="reason" maxLength={200} className={inputClass} />
+                </Field>
+              </AgendaForm>
+            </div>
+          </details>
         </section>
       ) : null}
     </>
@@ -195,7 +203,18 @@ function EnrollmentRow({ e, time }: { e: AgendaEnrollment; time: Intl.DateTimeFo
   const events = (Object.keys(TRANSITIONS[e.status]) as EnrollmentEvent[]).filter(
     (ev): ev is Exclude<EnrollmentEvent, 'expire'> => ev !== 'expire',
   )
-  const needsReason = events.some((ev) => NEEDS_REASON.includes(ev))
+  const main = events.filter((ev) => !RISKY.includes(ev))
+  const risky = events.filter((ev) => RISKY.includes(ev))
+  const reason = (hint: string) => (
+    <Field label="Motivo" hint={hint}>
+      <input
+        name="reason"
+        maxLength={200}
+        aria-label={`Motivo, ${e.patientName}`}
+        className={`${inputClass} max-w-md`}
+      />
+    </Field>
+  )
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -215,40 +234,51 @@ function EnrollmentRow({ e, time }: { e: AgendaEnrollment; time: Intl.DateTimeFo
       </div>
       {events.length ? (
         <AgendaForm action={enrollmentEventAction.bind(null, e.id, e.version)}>
-          {needsReason ? (
-            <Field
-              label="Motivo"
-              hint={
-                events.includes('undo_no_show')
-                  ? 'Obrigatório para desfazer a falta.'
-                  : 'Opcional ao cancelar.'
-              }
+          {main.includes('undo_no_show') ? reason('Obrigatório para desfazer a falta.') : null}
+          {main.length ? (
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label={`Ações para ${e.patientName}, ${STATUS_LABELS[e.status]}`}
             >
-              <input
-                name="reason"
-                maxLength={200}
-                aria-label={`Motivo, ${e.patientName}`}
-                className={`${inputClass} max-w-md`}
-              />
-            </Field>
+              {main.map((ev) => (
+                <Button key={ev} type="submit" name="event" value={ev} className="grow sm:grow-0">
+                  {EVENT_LABELS[ev]}
+                </Button>
+              ))}
+            </div>
           ) : null}
-          <div
-            className="flex flex-wrap gap-2"
-            role="group"
-            aria-label={`Ações para ${e.patientName}, ${STATUS_LABELS[e.status]}`}
-          >
-            {events.map((ev) => (
-              <Button
-                key={ev}
-                type="submit"
-                name="event"
-                value={ev}
-                variant={ev === 'cancel' || ev === 'mark_no_show' ? 'secondary' : 'primary'}
+          {risky.length ? (
+            <details className="group border-t border-rule pt-2">
+              <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-ink-muted marker:content-none">
+                <span aria-hidden="true" className="transition-transform group-open:rotate-90">
+                  ›
+                </span>
+                {risky.includes('mark_no_show') ? 'Cancelar ou registrar falta' : 'Cancelar'}
+              </summary>
+              <div
+                className="flex flex-col gap-3 pt-2"
+                role="group"
+                aria-label={`Cancelar ou registrar falta, ${e.patientName}`}
               >
-                {EVENT_LABELS[ev]}
-              </Button>
-            ))}
-          </div>
+                {risky.includes('cancel') ? reason('Opcional. Fica no histórico.') : null}
+                <div className="flex flex-wrap gap-2">
+                  {risky.map((ev) => (
+                    <Button
+                      key={ev}
+                      type="submit"
+                      name="event"
+                      value={ev}
+                      variant="secondary"
+                      className="grow sm:grow-0"
+                    >
+                      {EVENT_LABELS[ev]}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </details>
+          ) : null}
         </AgendaForm>
       ) : null}
     </>
