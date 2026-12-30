@@ -44,6 +44,9 @@ async function PanelNav() {
       <Link href="/admin" className="underline-offset-4 hover:underline">
         Hoje
       </Link>
+      <Link href="/admin/pacientes" className="underline-offset-4 hover:underline">
+        Pacientes
+      </Link>
       {isOwner ? (
         <Link href="/admin/equipe" className="underline-offset-4 hover:underline">
           Equipe
