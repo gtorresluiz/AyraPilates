@@ -67,3 +67,23 @@ export function PrimaryCta({ href, children }: { href: string; children: ReactNo
 export function isPlaceholder(v: string): boolean {
   return v.startsWith('[PREENCHER')
 }
+
+/**
+ * Renders a value that may still be a [PREENCHER: ...] marker. Outside
+ * production (where the build refuses markers) it shows as a quiet dashed
+ * note, "A confirmar · ...", so a demo reads as unfinished, not broken.
+ * Colours come from the surrounding text, so it works on light and dark bands.
+ */
+export function Fill({ children }: { children: string }) {
+  if (!isPlaceholder(children)) return <>{children}</>
+  const text = children
+    .replace(/^\[PREENCHER:\s*/, '')
+    .replace(/\]$/, '')
+    .replace(/\s*\(G-[^)]*\)\s*$/, '')
+    .replace(/\s+/g, ' ')
+  return (
+    <span className="rounded-xs border border-dashed border-current/50 px-1.5 py-0.5 [box-decoration-break:clone]">
+      <span className="font-medium">A confirmar</span> · {text}
+    </span>
+  )
+}

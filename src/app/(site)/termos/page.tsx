@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { CLINIC } from '@/content/clinic'
 import { LegalBody } from '../_components/legal'
+import { Fill } from '../_components/section'
 import { PageHead } from '../_components/page-head'
 
 export const metadata: Metadata = {
@@ -15,12 +16,15 @@ export default function TermsPage() {
     <>
       <PageHead eyebrow="Termos" title="Termos de uso" />
       <LegalBody>
-        <p>[PREENCHER: validação jurídica deste texto e data de vigência (G-L6)]</p>
+        <p>
+          <Fill>{'[PREENCHER: validação jurídica deste texto e data de vigência (G-L6)]'}</Fill>
+        </p>
 
         <h2>Sobre o site</h2>
         <p>
-          Este site é mantido por {CLINIC.name}, [PREENCHER: razão social e CNPJ ou CPF (G-L2)]. Ele
-          apresenta a clínica e permite pedir agendamentos.
+          Este site é mantido por {CLINIC.name},{' '}
+          <Fill>{'[PREENCHER: razão social e CNPJ ou CPF (G-L2)]'}</Fill>. Ele apresenta a clínica e
+          permite pedir agendamentos.
         </p>
 
         <h2>Informação de saúde</h2>
@@ -32,8 +36,8 @@ export default function TermsPage() {
         <h2>Agendamentos</h2>
         <p>
           Um pedido de agendamento só vale depois de confirmado pela clínica. As regras de
-          remarcação, cancelamento e faltas são: [PREENCHER: regras confirmadas pela Mayara (G-O6 a
-          G-O10)].
+          remarcação, cancelamento e faltas são:{' '}
+          <Fill>{'[PREENCHER: regras confirmadas pela Mayara (G-O6 a G-O10)]'}</Fill>.
         </p>
 
         <h2>Uso adequado</h2>
@@ -50,8 +54,8 @@ export default function TermsPage() {
 
         <h2>Contato</h2>
         <p>
-          Dúvidas sobre estes termos: {CLINIC.email}. Foro: [PREENCHER: comarca definida pelo
-          jurídico (G-L6)].
+          Dúvidas sobre estes termos: {CLINIC.email}. Foro:{' '}
+          <Fill>{'[PREENCHER: comarca definida pelo jurídico (G-L6)]'}</Fill>.
         </p>
       </LegalBody>
     </>

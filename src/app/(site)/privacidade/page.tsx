@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { CLINIC } from '@/content/clinic'
 import { LegalBody } from '../_components/legal'
+import { Fill } from '../_components/section'
 import { PageHead } from '../_components/page-head'
 
 export const metadata: Metadata = {
@@ -15,17 +16,20 @@ export default function PrivacyPage() {
     <>
       <PageHead eyebrow="Privacidade" title="Política de privacidade" />
       <LegalBody>
-        <p>[PREENCHER: validação jurídica deste texto e data de vigência (G-L6)]</p>
+        <p>
+          <Fill>{'[PREENCHER: validação jurídica deste texto e data de vigência (G-L6)]'}</Fill>
+        </p>
 
         <h2>Quem trata os seus dados</h2>
         <p>
-          {CLINIC.name}, [PREENCHER: razão social e CNPJ ou CPF (G-L2)], com endereço na{' '}
-          {CLINIC.address.street}, {CLINIC.address.district}, {CLINIC.address.city}/
+          {CLINIC.name}, <Fill>{'[PREENCHER: razão social e CNPJ ou CPF (G-L2)]'}</Fill>, com
+          endereço na {CLINIC.address.street}, {CLINIC.address.district}, {CLINIC.address.city}/
           {CLINIC.address.region}, é a controladora dos dados descritos aqui.
         </p>
         <p>
-          Encarregada pelo tratamento de dados: [PREENCHER: nome e canal do encarregado (G-L5)].
-          Pedidos sobre os seus dados podem ser enviados para {CLINIC.email}.
+          Encarregada pelo tratamento de dados:{' '}
+          <Fill>{'[PREENCHER: nome e canal do encarregado (G-L5)]'}</Fill>. Pedidos sobre os seus
+          dados podem ser enviados para {CLINIC.email}.
         </p>
 
         <h2>Neste site</h2>
@@ -50,8 +54,8 @@ export default function PrivacyPage() {
             <strong>Prontuário e dados de saúde</strong>: registro obrigatório do atendimento de
             fisioterapia. Base legal: tutela da saúde, em procedimento realizado por profissional de
             saúde (art. 11, II, f), e cumprimento de obrigação legal e regulatória (art. 11, II, a).
-            O prontuário é guardado pelo prazo exigido pelas normas profissionais: [PREENCHER: prazo
-            validado (G-O15)].
+            O prontuário é guardado pelo prazo exigido pelas normas profissionais:{' '}
+            <Fill>{'[PREENCHER: prazo validado (G-O15)]'}</Fill>.
           </li>
           <li>
             <strong>Pagamentos</strong>: valores, datas e forma de pagamento, para controle

@@ -49,7 +49,7 @@ Datas: `timestamptz` no banco; cálculo e exibição em `America/Sao_Paulo` (con
 - Os E2E sobem `tests/e2e-staff/stack.ts`: Postgres embutido com seed fictício, um JWKS local no lugar do Supabase Auth e `next start` apontado para eles. Não precisa de Docker.
 - `pnpm db:volume [saida.md]` (5 anos de agenda fictícia e `EXPLAIN` das consultas quentes; rodar ao mexer em consulta ou política da agenda)
 - `pnpm db:start` / `pnpm db:reset` (Supabase CLI, precisa de Docker)
-- `pnpm owner:create` (primeira responsável, lê o ambiente)
+- `pnpm owner:create` (primeira responsável, lê o ambiente) · `pnpm demo:seed` (piloto: catálogo dos padrões provisórios e pacientes fictícios; recusa produção e clínica com dados)
 - `pnpm media:build` (fotos de `referencias/` → `public/media`) · `pnpm brand:build` (ícones e OG) · `pnpm medallion:capture` (imagem estática do medalhão; precisa de servidor rodando)
 - `pnpm dlx @lhci/cli@0.18 autorun` (Lighthouse com as metas; depois do build)
 

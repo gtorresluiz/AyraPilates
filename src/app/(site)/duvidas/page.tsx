@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { whatsappUrl } from '@/content/clinic'
 import { PageHead } from '../_components/page-head'
-import { Band, PrimaryCta } from '../_components/section'
+import { Band, Fill, PrimaryCta } from '../_components/section'
 
 export const metadata: Metadata = {
   title: 'Dúvidas frequentes',
@@ -49,7 +49,9 @@ export default function FaqPage() {
                     <span className="absolute inset-y-0 left-1/2 w-px bg-ink transition-transform duration-200 group-open:scale-y-0" />
                   </span>
                 </summary>
-                <p className="max-w-[60ch] pb-6 text-ink-muted">{item.a}</p>
+                <p className="max-w-[60ch] pb-6 text-ink-muted">
+                  <Fill>{item.a}</Fill>
+                </p>
               </details>
             ))}
           </div>

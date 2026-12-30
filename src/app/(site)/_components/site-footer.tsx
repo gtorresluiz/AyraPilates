@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { CLINIC, fullAddress, mapsUrl, whatsappUrl } from '@/content/clinic'
+import { Fill } from './section'
 
 export function SiteFooter() {
   return (
@@ -50,7 +51,9 @@ export function SiteFooter() {
           <p>
             {CLINIC.professional.name}, {CLINIC.professional.role.toLowerCase()}
           </p>
-          <p className="text-creme/80">CREFITO {CLINIC.professional.crefito}</p>
+          <p className="text-creme/80">
+            CREFITO <Fill>{CLINIC.professional.crefito}</Fill>
+          </p>
           <ul className="mt-4 flex flex-col gap-1">
             <li>
               <Link

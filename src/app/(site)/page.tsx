@@ -4,7 +4,7 @@ import { CLINIC, fullAddress, mapsUrl, whatsappUrl } from '@/content/clinic'
 import { ClinicJsonLd } from './_components/json-ld'
 import { Medallion } from './_components/medallion/medallion'
 import { ArchPhoto } from './_components/photo'
-import { Band, Eyebrow, PrimaryCta, TextLink } from './_components/section'
+import { Band, Eyebrow, Fill, PrimaryCta, TextLink } from './_components/section'
 
 export const metadata: Metadata = {
   title: { absolute: 'Ayra Pilates & Fisioterapia · Rudge Ramos, São Bernardo do Campo' },
@@ -147,10 +147,15 @@ export default function HomePage() {
               {CLINIC.professional.name}
             </h2>
             <p className="text-lg">{CLINIC.professional.role}</p>
-            <p className="text-sm text-ink-muted">CREFITO {CLINIC.professional.crefito}</p>
+            <p className="text-sm text-ink-muted">
+              CREFITO <Fill>{CLINIC.professional.crefito}</Fill>
+            </p>
             <p className="max-w-[52ch] text-ink-muted">
-              [PREENCHER: apresentação curta na voz da Mayara: formação, há quanto tempo atende e o
-              que a trouxe ao pilates (G-S1 a G-S3, G-S6)]
+              <Fill>
+                {
+                  '[PREENCHER: apresentação curta na voz da Mayara: formação, há quanto tempo atende e o que a trouxe ao pilates (G-S1 a G-S3, G-S6)]'
+                }
+              </Fill>
             </p>
             <TextLink href="/sobre">Sobre a Ayra</TextLink>
           </div>

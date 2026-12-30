@@ -1,66 +1,80 @@
-# Hospedagem: o que você precisa fazer (primeiro momento)
+# Hospedagem do piloto: o que você precisa fazer
 
-Objetivo desta etapa: um **preview de demonstração**, com dados fictícios, para mostrar à Mayara. Nada aqui é produção e nada tem custo. Marque cada item ao concluir.
+Objetivo: um **piloto apresentável**, com dados fictícios e a **sua** conta como responsável, num endereço fixo do Vercel para mandar à Mayara. Nada aqui tem custo, nada precisa de dados dela, e nenhum paciente real entra.
 
-Nenhuma senha ou chave precisa passar pelo chat: o que for secreto vai para o arquivo `.env.staging.local`, que está na raiz do projeto e nunca é enviado ao GitHub.
+Nenhuma senha ou chave passa pelo chat: o que é secreto vai para o arquivo `.env.staging.local`, na raiz do projeto. Ele nunca é enviado ao GitHub.
 
 ## 1. GitHub
 
-- [x] Ativar o GitHub Actions no repositório.
-- [ ] Abrir a execução do CI que falhou (**Actions → CI → Build and E2E → passo "Lighthouse CI"**) e colar no chat as últimas linhas em vermelho. Localmente esse passo passa; preciso do log para corrigir sem afrouxar as metas.
-- [ ] Abrir um pull request de `phase-3/scheduling` para `main` (botão **Compare & pull request** na página do repositório). Ainda **não** fazer o merge: o PR serve para o CI rodar na Fase 3.
+- [x] Ativar o GitHub Actions.
+- [x] Abrir o pull request de `phase-3/scheduling` para `main`.
+- [ ] Quando o CI ficar verde no PR, clicar em **Merge pull request**. O Vercel publica o que está no `main`.
 
-## 2. Supabase: projeto de staging (cerca de 10 min)
+## 2. Supabase: criar o projeto (cerca de 10 min)
 
-- [ ] Entrar em supabase.com com a conta do GitHub.
-- [ ] **New project**:
-  - Nome `ayra-staging`;
-  - Região **South America (São Paulo)**;
-  - Plano **Free**;
-  - Clicar em **Generate a password** e guardar a senha no gerenciador de senhas.
-- [ ] Preencher no `.env.staging.local`:
-  - `STAGING_PROJECT_REF`: o código que aparece na URL do painel, em `supabase.com/dashboard/project/<código>`;
-  - `STAGING_DB_PASSWORD`: a senha do passo anterior;
-  - `NEXT_PUBLIC_SUPABASE_URL`: em **Project Settings → Data API**;
-  - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`: em **Project Settings → API Keys**.
-- [ ] Avisar no chat: "staging criado". **Daqui eu assumo** o banco: migrations (com a sua confirmação), senha do `app_user`, segredos do Vault e conta da Mayara.
-- [ ] Mandar o **e-mail** que a Mayara vai usar para entrar no admin. Ela recebe a senha inicial por um canal combinado com você, nunca por este chat.
+O Supabase guarda o banco de dados e o login. O plano gratuito basta para o piloto.
 
-## 3. Supabase: configurações de login (depois que eu aplicar as migrations, cerca de 5 min)
+1. Abra supabase.com, clique em **Start your project** e entre com **Continue with GitHub**.
+2. Se ele pedir uma organização, crie com qualquer nome (por exemplo, "Ayra"), tipo **Personal**, plano **Free**.
+3. Clique em **New project** e preencha:
+   - **Name:** `ayra-staging`;
+   - **Database Password:** clique em **Generate a password**, depois em **Copy**, e guarde a senha no seu gerenciador de senhas. Ela é necessária no passo 5 e não aparece de novo;
+   - **Region:** **South America (São Paulo)**.
+4. Clique em **Create new project** e espere 1 a 2 minutos até o painel abrir.
+5. **String de conexão:** clique no botão **Connect**, no topo do painel.
+   - Na aba **Connection String**, procure o bloco **Session pooler** e copie a linha que começa com `postgresql://`.
+   - No `.env.staging.local`, cole em `DATABASE_SERVICE_URL=` e troque `[YOUR-PASSWORD]` pela senha do passo 3. Os colchetes saem junto.
+6. **Endereço e chaves:** no menu da esquerda, abra a engrenagem **Project Settings**.
+   - **Data API:** copie a **Project URL** para `NEXT_PUBLIC_SUPABASE_URL=`.
+   - **API Keys:** copie a chave **publishable** (começa com `sb_publishable_`) para `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=` e a **secret** (começa com `sb_secret_`, clique no olho para revelar) para `SUPABASE_SECRET_KEY=`.
+7. **Sua conta de demonstração**, no mesmo arquivo:
+   - `OWNER_EMAIL=`: o seu e-mail;
+   - `OWNER_FULL_NAME=`: o nome que aparece no sistema;
+   - `OWNER_INITIAL_PASSWORD=`: uma senha provisória de 12 ou mais caracteres. No primeiro login o sistema pede para trocá-la e para ativar o código do celular.
+8. Salve o arquivo e escreva no chat: **"staging preenchido"**.
 
-Em **Authentication** no painel do staging:
+## 3. O que eu faço em seguida (sem você)
 
-- [ ] **Sign In / Providers → Email**: desligar **Allow new users to sign up** e definir a senha mínima em **12** caracteres.
-- [ ] **Multi-Factor**: deixar **TOTP** ligado.
-- [ ] **Hooks → Customize Access Token (JWT) Claims**: ligar e escolher a função `public.custom_access_token_hook`.
-- [ ] **URL Configuration**:
-  - Site URL: o endereço fixo do preview, que o Vercel mostra no passo 4;
-  - Redirect URLs: esse mesmo endereço seguido de `/admin/auth/confirm`.
+1. Confiro o arquivo sem exibir os valores.
+2. Peço a sua confirmação e aplico a estrutura do banco no projeto novo e vazio.
+3. Crio a senha do usuário da aplicação e a `DATABASE_URL`, e completo o arquivo.
+4. Crio a clínica e a sua conta (`pnpm owner:create`).
+5. Preencho a demonstração (`pnpm demo:seed`): 3 serviços, sala e aparelhos, 2 turmas fixas, cerca de 25 atendimentos nas próximas duas semanas e 12 pacientes obviamente fictícios ("Paciente Teste 0001").
+
+## 4. Supabase: configurações de login (5 min, depois do passo 3)
+
+No menu da esquerda, **Authentication**:
+
+- [ ] **Sign In / Providers → Email:** desligar **Allow new users to sign up** e pôr **12** em **Minimum password length**. Salvar.
+- [ ] **Multi-Factor:** deixar **TOTP (App Authenticator)** em **Enabled**.
+- [ ] **Hooks → Add hook → Customize Access Token (JWT) Claims:** tipo **Postgres**, schema `public`, função `custom_access_token_hook`. Salvar.
+- [ ] **URL Configuration:**
+  - **Site URL:** o endereço do piloto no Vercel (passo 5);
+  - **Redirect URLs → Add URL:** o mesmo endereço seguido de `/admin/auth/confirm`.
   - Não use um curinga do tipo `*.vercel.app`: ele aceitaria sites de qualquer pessoa.
-- [ ] **Emails → Templates**: colar os modelos de convite e de recuperação que estão em `supabase/templates/`.
 
-## 4. Vercel (cerca de 10 min)
+## 5. Vercel (o projeto já existe)
 
-- [ ] Entrar em vercel.com com a conta do GitHub, no plano **Hobby**. Ele é gratuito e serve para demonstração, sem uso comercial.
-- [ ] **Add New → Project** e importar `gtorresluiz/AyraPilates`. Na permissão do GitHub, liberar **só esse repositório**. Não mudar nada nas opções de build.
-- [ ] O primeiro deploy vai falhar por falta de variáveis. É esperado.
-- [ ] **Settings → Environments → Production → Branch Tracking**: trocar `main` por `production`, um branch que não existe. Assim nada vai para produção sem a sua decisão.
-- [ ] **Settings → Environment Variables → Import .env**: colar o conteúdo do `.env.staging.local` e marcar **só Preview**. Pode deixar de fora as linhas `STAGING_DB_PASSWORD` e `STAGING_PROJECT_REF`.
-- [ ] Acrescentar `NEXT_PUBLIC_SITE_URL` com o endereço fixo do preview: em **Deployments**, é o domínio que termina em `-git-phase-3-scheduling-….vercel.app`.
-- [ ] **Deployments → Redeploy** no último deploy do branch.
-- [ ] Manter **Deployment Protection** ligada. Para mostrar à Mayara, use **Share** e crie um link de acesso.
+O erro do primeiro deploy foi só falta das variáveis. Ele também foi feito a partir do `main` antigo, da Fase 2.
 
-## 5. Opcional nesta etapa
+- [ ] **Settings → Environment Variables:**
+  - Clique em **Import .env** e cole o conteúdo do `.env.staging.local` **sem** as linhas `DATABASE_SERVICE_URL` e `OWNER_*`.
+  - Marque **Production** e **Preview**.
+  - O arquivo traz `APP_ENV=preview`: o piloto fica fora do Google e mostra os avisos "A confirmar" em vez de travar o build.
+- [ ] Acrescente `NEXT_PUBLIC_SITE_URL` com o endereço do piloto. Ele aparece em **Settings → Domains**, algo como `https://ayra-pilates.vercel.app`.
+- [ ] Depois do merge do passo 1, abra **Deployments**, clique em **⋯** no deploy mais recente do `main` e escolha **Redeploy**.
+- [ ] Abra o endereço, entre em `/admin` com a sua conta, troque a senha e cadastre o código no app autenticador do celular (Google Authenticator, Microsoft Authenticator ou 1Password).
+- [ ] Mande o endereço à Mayara junto com o documento de pendências dela.
 
-- [ ] **Cloudflare Turnstile** (gratuito), a proteção contra robôs do formulário de agendamento.
-  - Criar um widget para o domínio do preview.
-  - Pôr as chaves no Vercel: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY`.
-  - Sem elas, o preview funciona sem o desafio. Na produção, elas são obrigatórias.
+## 6. Opcional
 
-## Fica para antes de dados reais (não fazer agora)
+- [ ] **Cloudflare Turnstile** (gratuito): a proteção contra robôs do formulário de agendamento.
+  - Crie um widget para o domínio do piloto.
+  - Cadastre as chaves no Vercel: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY`.
+  - Sem elas, o piloto funciona sem o desafio.
+
+## Antes de dados reais (não fazer agora)
 
 - Planos pagos: Supabase Pro, com backup diário, e Vercel Pro (ver `operations.md` §2). **Depende da sua confirmação.**
-- Domínio `.com.br` no Registro.br.
-- Projeto Supabase de **produção** separado, com segredos próprios e chave de criptografia guardada offline (ADR-0006).
-- E-mail próprio (Resend) para convites e lembretes.
-- Lista de pré-lançamento da Fase 6.
+- Domínio `.com.br`, projeto Supabase de **produção** separado, com segredos próprios e chave de criptografia guardada offline (ADR-0006), e e-mail próprio (Resend).
+- Respostas da Mayara (documento "Ayra: o que falta da sua parte") e a lista de pré-lançamento da Fase 6.
