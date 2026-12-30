@@ -113,12 +113,12 @@ function search(
 }
 
 /** Nearest free starts on the same day and the next two, for error messages. */
-function suggestions(q: SlotSearch, date: LocalDate, target: Date): string[] {
+function suggestions(q: SlotSearch, date: LocalDate, target: Date, exclude?: Date): string[] {
   const near = [
     ...slotsOn(date, q),
     ...slotsOn(addDays(date, 1), q),
     ...slotsOn(addDays(date, 2), q),
-  ]
+  ].filter((s) => s.startsAt.getTime() !== exclude?.getTime())
   return nearestSlots(near, target, 3).map((s) => s.startsAt.toISOString())
 }
 
@@ -479,7 +479,10 @@ export async function moveSession(
     const date = localDateOf(input.startsAt, policy.timeZone)
     const check = checkSlot(input.startsAt, date, q)
     if (!check.ok) {
-      return err(check.error.code, { suggestions: suggestions(q, date, input.startsAt) })
+      // The session's current time is free for itself, but offering it is no help.
+      return err(check.error.code, {
+        suggestions: suggestions(q, date, input.startsAt, new Date(s.startsAt)),
+      })
     }
     const endsAt = new Date(input.startsAt.getTime() + minutes(duration))
     if (!(await store.moveSession(s.id, s.version, input.startsAt, endsAt)))

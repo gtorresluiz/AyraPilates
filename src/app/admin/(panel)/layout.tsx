@@ -44,13 +44,21 @@ async function PanelNav() {
       <Link href="/admin" className="underline-offset-4 hover:underline">
         Hoje
       </Link>
+      <Link href="/admin/agenda" className="underline-offset-4 hover:underline">
+        Agenda
+      </Link>
       <Link href="/admin/pacientes" className="underline-offset-4 hover:underline">
         Pacientes
       </Link>
       {isOwner ? (
-        <Link href="/admin/equipe" className="underline-offset-4 hover:underline">
-          Equipe
-        </Link>
+        <>
+          <Link href="/admin/equipe" className="underline-offset-4 hover:underline">
+            Equipe
+          </Link>
+          <Link href="/admin/configuracoes" className="underline-offset-4 hover:underline">
+            Configurações
+          </Link>
+        </>
       ) : null}
       <span className="text-ink-muted">
         {staff.fullName || 'Equipe'} · {staff.roles.map((r) => ROLE_LABELS[r]).join(', ')}

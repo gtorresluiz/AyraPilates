@@ -1,7 +1,16 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('admin without a session (denied paths)', () => {
-  for (const path of ['/admin', '/admin/equipe']) {
+  for (const path of [
+    '/admin',
+    '/admin/equipe',
+    '/admin/pacientes',
+    '/admin/agenda',
+    '/admin/agenda/novo',
+    '/admin/agenda/turmas',
+    '/admin/agenda/bloqueios',
+    '/admin/configuracoes',
+  ]) {
     test(`${path} sends to sign-in and keeps the destination`, async ({ page }) => {
       await page.goto(path)
       await expect(page).toHaveURL(new RegExp(`/admin/entrar\\?next=${encodeURIComponent(path)}$`))

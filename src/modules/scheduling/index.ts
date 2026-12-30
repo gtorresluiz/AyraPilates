@@ -26,3 +26,15 @@ export {
 } from './application/use-cases'
 export type { Actor, AgendaUnitOfWork } from './application/ports'
 export { agendaUnitOfWork, type Scope as AgendaScope } from './infrastructure/agenda-store'
+export {
+  agendaContext,
+  agendaRange,
+  agendaSession,
+  listSeries,
+  pendingRequests,
+  pickPatients,
+  type AgendaContext,
+  type AgendaEnrollment,
+  type AgendaSession,
+  type SeriesListItem,
+} from './infrastructure/agenda-queries'

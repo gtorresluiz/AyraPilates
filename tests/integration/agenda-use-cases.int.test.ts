@@ -15,6 +15,7 @@ import {
   searchSlots,
   type Actor,
 } from '@/modules/scheduling'
+import { blockSchema, createBlock, listBlocks, removeBlock } from '@/modules/catalog'
 import { requestHash } from '@/shared/db/unit-of-work'
 import { zonedToInstant } from '@/shared/time'
 import { admin, closeAll, createClinic, db, staff } from '../helpers/fixtures'
@@ -73,9 +74,11 @@ async function world() {
     insert into public.patients (clinic_id, full_name, phone_e164)
     select ${clinic}, 'Paciente Teste ' || g, '+55119000000' || lpad(g::text, 2, '0')
     from generate_series(1, 6) g returning id`
-  const uow = agendaUnitOfWork({ db: db(), claims: reception.claims, correlationId: randomUUID() })
+  const scope = { db: db(), claims: reception.claims, correlationId: randomUUID() }
+  const uow = agendaUnitOfWork(scope)
   return {
     clinic,
+    scope,
     uow,
     pro: pro.id,
     room: room.id,
@@ -478,5 +481,57 @@ describe('recurring series', () => {
       '2027-03-25 15:00 scheduled 1',
       '2027-03-25 17:00 cancelled 0',
     ])
+  })
+})
+
+describe('blocks', () => {
+  let w: W
+  beforeAll(async () => {
+    w = await world()
+  })
+  const block = (date: string) =>
+    blockSchema.parse({
+      scope: 'resource',
+      resourceId: w.room,
+      startDate: date,
+      startTime: '',
+      endDate: date,
+      endTime: '',
+      reason: 'maintenance',
+      note: '',
+    })
+
+  it('refuses a block over a booking and names the session; blocks a free day', async () => {
+    const booked = await bookIndividual(w.uow, asStaff, {
+      serviceId: w.physio,
+      startsAt: at('2027-03-02', '09:00'),
+      patientId: w.p[0]!,
+    })
+    expect(booked.ok).toBe(true)
+    const taken = await createBlock(w.scope, block('2027-03-02'), TZ)
+    expect(!taken.ok && taken.error.code).toBe('SLOT_TAKEN')
+    expect(!taken.ok && (taken.error.details?.affected as unknown[]).length).toBe(1)
+
+    const free = await createBlock(w.scope, block('2027-03-03'), TZ)
+    expect(free.ok).toBe(true)
+    const slots = await searchSlots(w.uow, asStaff, {
+      serviceId: w.physio,
+      from: '2027-03-03',
+      days: 1,
+    })
+    expect(slots.ok && slots.value).toEqual([])
+
+    const listed = await listBlocks(w.scope, NOW)
+    expect(listed.map((b) => b.reason)).toEqual(['maintenance'])
+    expect(listed[0]!.startsAt.getTime()).toBe(at('2027-03-03', '00:00').getTime())
+
+    expect((await removeBlock(w.scope, listed[0]!.id)).ok).toBe(true)
+    expect(await listBlocks(w.scope, NOW)).toEqual([])
+    const again = await searchSlots(w.uow, asStaff, {
+      serviceId: w.physio,
+      from: '2027-03-03',
+      days: 1,
+    })
+    expect(again.ok && again.value.length).toBeGreaterThan(0)
   })
 })

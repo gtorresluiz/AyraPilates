@@ -367,7 +367,7 @@ export async function listBlocks(s: Scope, from: Date): Promise<BlockRow[]> {
       select b.id, b.scope, r.name as resource_name, lower(b.during) as starts_at,
              upper(b.during) as ends_at, b.reason, b.note
       from public.blocks b left join public.resources r on r.id = b.resource_id
-      where upper(b.during) > ${from}
+      where upper(b.during) > ${from.toISOString()}::timestamptz
       order by lower(b.during)`),
   )
   return rows.map((r) => ({
@@ -419,7 +419,7 @@ export function createBlock(
           scope: b.scope,
           resourceId: b.scope === 'resource' ? b.resourceId : null,
           during:
-            sql`tstzrange(${start}::timestamptz, ${end}::timestamptz, '[)')` as unknown as string,
+            sql`tstzrange(${start.toISOString()}::timestamptz, ${end.toISOString()}::timestamptz, '[)')` as unknown as string,
           reason: b.reason,
           note: b.note,
         })
@@ -443,7 +443,7 @@ async function sessionsInRange(
         (select e.session_id from public.enrollments e where e.id = a.enrollment_id))
       join public.services sv on sv.id = s.service_id
       where a.active and a.block_id is null
-        and a.during && tstzrange(${start}::timestamptz, ${end}::timestamptz, '[)')
+        and a.during && tstzrange(${start.toISOString()}::timestamptz, ${end.toISOString()}::timestamptz, '[)')
         and (${resourceId}::uuid is null or a.resource_id = ${resourceId}::uuid)
       order by s.starts_at
       limit 50`),
