@@ -6,11 +6,13 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 
 /**
  * The medallion: a thick disc of matte cream material (plaster, unglazed
- * ceramic) with the approved logo in low relief, revealed by a warm grazing
- * light (design-direction: objeto 3D). Geometry comes from the approved SVG.
+ * ceramic) with the approved logo in low relief, in a dark matte ink, lit by a
+ * warm grazing light (design-direction: objeto 3D). Geometry comes from the approved SVG.
  */
 
 const CREAM = '#f7f2e7'
+// The mark itself (letters and ring) in a dark matte finish, like inlaid ink.
+const INK = '#2a2520'
 const HALF = 540 // the emblem SVG is 1080 x 1080
 const DISC_DEPTH = 0.16
 const RELIEF = 12 // in SVG units
@@ -71,6 +73,17 @@ function Medallion({ svg, still }: { svg: string; still: boolean }) {
       }),
     [bump],
   )
+  const ink = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: INK,
+        roughness: 0.78,
+        metalness: 0,
+        bumpMap: bump,
+        bumpScale: 0.15,
+      }),
+    [bump],
+  )
   const drag = useRef({ x: 0, v: 0, active: false, last: 0 })
   const { gl, invalidate } = useThree()
 
@@ -109,9 +122,10 @@ function Medallion({ svg, still }: { svg: string; still: boolean }) {
     () => () => {
       letters.dispose()
       material.dispose()
+      ink.dispose()
       bump.dispose()
     },
-    [letters, material, bump],
+    [letters, material, ink, bump],
   )
 
   useFrame((state, delta) => {
@@ -143,10 +157,10 @@ function Medallion({ svg, still }: { svg: string; still: boolean }) {
       >
         <cylinderGeometry args={[1.04, 1.04, DISC_DEPTH, 160, 1]} />
       </mesh>
-      <mesh position={[0, 0, 0]} receiveShadow castShadow material={material}>
+      <mesh position={[0, 0, 0]} receiveShadow castShadow material={ink}>
         <torusGeometry args={[522.31 / HALF, 0.011, 12, 220]} />
       </mesh>
-      <mesh geometry={letters} receiveShadow castShadow material={material} />
+      <mesh geometry={letters} receiveShadow castShadow material={ink} />
     </group>
   )
 }
