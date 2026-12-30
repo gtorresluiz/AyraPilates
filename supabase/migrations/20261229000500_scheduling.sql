@@ -513,6 +513,16 @@ begin
     where id = coalesce(new.session_id, old.session_id);
     update public.allocations set active = false
     where enrollment_id = coalesce(new.id, old.id) and active;
+    -- An individual session exists for its one patient: when that booking is
+    -- cancelled or expires (also by the pg_cron job), the session goes too and
+    -- frees the professional and the room.
+    if tg_op = 'UPDATE' and new.status in ('cancelled', 'expired') then
+      update public.sessions s set status = 'cancelled',
+             cancel_reason = coalesce(s.cancel_reason, 'enrollment_' || new.status)
+      from public.services sv
+      where s.id = new.session_id and sv.id = s.service_id and sv.modality = 'individual'
+        and s.status = 'scheduled' and s.active_enrollments = 0;
+    end if;
   end if;
 
   if tg_op = 'INSERT' then
