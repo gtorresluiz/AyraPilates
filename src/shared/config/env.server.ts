@@ -51,6 +51,13 @@ function load(): ServerEnv {
   if (env.APP_ENV === 'production' && (!env.FIELD_ENCRYPTION_KEYS || !env.CPF_HMAC_KEY)) {
     throw new Error('Produção exige FIELD_ENCRYPTION_KEYS e CPF_HMAC_KEY')
   }
+  // ADR-0009: the public booking is open to anyone; production needs the antibot.
+  if (
+    env.APP_ENV === 'production' &&
+    (!env.TURNSTILE_SECRET_KEY || !env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+  ) {
+    throw new Error('Produção exige TURNSTILE_SECRET_KEY e NEXT_PUBLIC_TURNSTILE_SITE_KEY')
+  }
   return env
 }
 

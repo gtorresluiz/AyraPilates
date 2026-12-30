@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { CLINIC, whatsappUrl } from '@/content/clinic'
 import { PageHead } from '../_components/page-head'
 import { ArchPhoto } from '../_components/photo'
-import { Band, PrimaryCta } from '../_components/section'
+import { Band, Fill, PrimaryCta } from '../_components/section'
 
 export const metadata: Metadata = {
   title: 'Pilates de aparelho',
@@ -58,8 +58,11 @@ export default function PilatesPage() {
               você.
             </p>
             <p>
-              [PREENCHER: formato das aulas (individual, dupla ou turma e quantas pessoas por
-              horário) (G-P4, G-P5)]
+              <Fill>
+                {
+                  '[PREENCHER: formato das aulas (individual, dupla ou turma e quantas pessoas por horário) (G-P4, G-P5)]'
+                }
+              </Fill>
             </p>
             <p>
               Não é preciso experiência anterior nem condicionamento. O pilates não substitui o

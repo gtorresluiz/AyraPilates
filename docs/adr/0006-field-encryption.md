@@ -1,7 +1,11 @@
 # ADR-0006: Criptografia de campos na aplicação (AES-256-GCM, chave versionada)
 
-- Status: proposto
-- Data: 2026-12-28
+- Status: aceito (CPF na Fase 3; textos clínicos na Fase 5)
+- Data: 2026-12-28; revisto em 2026-12-29
+
+## Estado
+- Implementado: `src/shared/crypto` (AES-256-GCM com AAD, formato versionado, leitura de qualquer versão cadastrada), `cpf_enc`, `cpf_key_version` e `cpf_hmac` em `patients`, testes de adulteração, de linha trocada (AAD) e de rotação.
+- Falta: o job de reencriptação para a rotação (antes de dados reais) e os campos clínicos (Fase 5).
 
 ## Decisão
 - CPF e textos clínicos cifrados com AES-256-GCM (Node `crypto`), nonce aleatório de 96 bits por valor, AAD `clinic_id|tabela|coluna|id`. O formato gravado tem versão (`v1 | key_version | nonce | ciphertext | tag`).

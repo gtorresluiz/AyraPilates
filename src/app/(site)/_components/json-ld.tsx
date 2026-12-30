@@ -1,5 +1,6 @@
 import { CLINIC } from '@/content/clinic'
 import { publicEnv } from '@/shared/config/env.public'
+import { isPlaceholder } from './section'
 
 /**
  * schema.org Physiotherapy (a MedicalBusiness subtype) with NAP. A data block,
@@ -25,7 +26,8 @@ export function ClinicJsonLd() {
       streetAddress: a.street,
       addressLocality: a.city,
       addressRegion: a.region,
-      postalCode: a.postalCode,
+      // Structured data never carries a marker: omitted until filled.
+      postalCode: isPlaceholder(a.postalCode) ? undefined : a.postalCode,
       addressCountry: a.country,
     },
     areaServed: { '@type': 'City', name: a.city },

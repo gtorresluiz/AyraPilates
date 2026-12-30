@@ -39,6 +39,13 @@ Nenhum serviço pago foi criado. Contratar depende de confirmação da Mayara.
   ```
   A `DATABASE_URL` da aplicação usa `app_user` pelo pooler em modo transação (porta 6543).
 - Rotinas `pg_cron` (migration `20261229000300_schedules.sql`): `purge-expired` diário às 03:17 UTC (chaves de idempotência vencidas, janelas de rate limit antigas).
+- Job `extend-series` (migration `20261229000700_series_job.sql`): precisa de `pg_net` e de dois segredos no Vault de cada ambiente, criados à mão depois do primeiro push:
+  ```sql
+  select vault.create_secret('https://<domínio do ambiente>', 'app_url');
+  select vault.create_secret('<mesmo valor de JOB_SECRET>', 'job_secret');
+  ```
+  Sem eles o job registra falha no `cron.job_run_details` e nada mais acontece.
+- Variáveis sensíveis obrigatórias em produção: `FIELD_ENCRYPTION_KEYS`, `FIELD_ENCRYPTION_ACTIVE_VERSION`, `CPF_HMAC_KEY` (ADR-0006; guarda offline da chave), `JOB_SECRET`, `TURNSTILE_SECRET_KEY` e `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Valores diferentes em preview e produção.
 - A função `app.revoke_membership` apaga linhas de `auth.sessions`. **Conferir no staging** que o dono das funções (`postgres`) tem esse privilégio no Supabase hospedado.
 
 ## 4. Backup e recuperação

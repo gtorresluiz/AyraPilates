@@ -5,6 +5,10 @@
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
 const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN ?? ''
+/** Turnstile (ADR-0009) only when configured: its script, frame and calls. */
+const TURNSTILE = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  ? 'https://challenges.cloudflare.com'
+  : ''
 
 export function contentSecurityPolicy(dev: boolean, nonce?: string): string {
   const supabase = SUPABASE_URL ? new URL(SUPABASE_URL).origin : ''
@@ -17,14 +21,19 @@ export function contentSecurityPolicy(dev: boolean, nonce?: string): string {
       "'self'",
       ...(nonce ? [`'nonce-${nonce}'`, "'strict-dynamic'"] : []),
       ...(dev ? ["'unsafe-eval'"] : []),
+      ...(TURNSTILE ? [TURNSTILE] : []),
     ],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'"],
-    'connect-src': ["'self'", supabase, supabase.replace('https://', 'wss://'), sentry].filter(
-      Boolean,
-    ),
-    'frame-src': ["'none'"],
+    'connect-src': [
+      "'self'",
+      supabase,
+      supabase.replace('https://', 'wss://'),
+      sentry,
+      TURNSTILE,
+    ].filter(Boolean),
+    'frame-src': TURNSTILE ? [TURNSTILE] : ["'none'"],
     'object-src': ["'none'"],
     'base-uri': ["'none'"],
     'form-action': ["'self'"],

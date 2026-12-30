@@ -5,17 +5,22 @@ import { publicEnv } from '@/shared/config/env.public'
 import './globals.css'
 
 // Self-hosted at build time by next/font (no request to Google at runtime).
+// display 'optional': the files are preloaded, so they almost always arrive
+// within the ~100 ms window; when they do not, the calibrated fallback stays
+// for that visit instead of swapping. Swapping shifted the layout (CLS 0.04)
+// on Linux, and on Android, where the Arial/Times metrics the fallback is
+// tuned to do not exist.
 const bodoni = Bodoni_Moda({
   subsets: ['latin'],
   axes: ['opsz'],
   variable: '--font-bodoni',
-  display: 'swap',
+  display: 'optional',
 })
 
 const hanken = Hanken_Grotesk({
   subsets: ['latin'],
   variable: '--font-hanken',
-  display: 'swap',
+  display: 'optional',
 })
 
 export const metadata: Metadata = {

@@ -165,3 +165,18 @@ Calmo, denso e rápido. Mesmos tokens, sem teatralidade.
 - Primitivos: Base UI (ADR-0008), estilizados do zero.
 - `/dev/ui` com todos os componentes e estados (padrão, hover, foco, desabilitado, erro, carregando, vazio). A rota retorna 404 em produção (checagem de ambiente no servidor e exclusão do sitemap).
 - WCAG 2.2 AA: foco visível em `madeira-700` com 2 px e deslocamento de 2 px, alvos de 24 px ou mais (44 px nas ações principais no celular), erros ligados aos campos com `aria-describedby` e resumo de erros no topo do formulário.
+
+## Admin no celular (Fase 3, revisão por heurísticas)
+
+Avaliação pelas 10 heurísticas de Nielsen, em 375 px. O que virou regra:
+
+- **Barra de abas embaixo** (Hoje, Agenda, Pacientes; Equipe e Ajustes para a responsável): ao alcance do polegar, aba atual marcada por forma e cor (H1, H7). No computador, os mesmos links no topo, com a atual sublinhada.
+- **Conteúdo na primeira tela** (H8): título e setas de período na mesma linha; visões em controle segmentado de largura total; ações secundárias (Turmas fixas, Bloqueios) como links.
+- **Ação principal flutuante**: "Novo agendamento" fica fixo acima das abas no celular e volta ao fluxo normal no computador.
+- **Escolher em vez de lembrar** (H6): profissionais em chips de um toque, com a atual marcada; na visão "Dia", uma faixa com os 7 dias da semana.
+- **A semana no celular é lista**: todos os dias aparecem, dia livre diz "Nada marcado", hoje tem selo. A grade com arrastar fica para telas largas.
+- **"Hoje" responde "o que agora?"** (H1): resumo do dia, selos "Agora" e "A seguir", pedidos pendentes e atalhos.
+- **Ações que desfazem ficam recolhidas** (H5): cancelar inscrição, registrar falta e cancelar a sessão inteira pedem um toque para abrir, com o motivo junto. Os rótulos dizem o que cancelam (H2).
+- **Nada de opacidade para indicar estado**: ela derruba o contraste. Cancelado e encerrado usam fundo areia e, no cancelado, nome riscado.
+- **Datas abreviadas onde falta espaço** ("28 dez – 3 jan"), por extenso a partir de `sm`.
+- Teste `tests/e2e-staff/mobile.spec.ts`: toda tela do admin em 375 px sem rolagem lateral, com axe e captura.

@@ -15,7 +15,19 @@ describe('mapPgError', () => {
     expect(
       mapPgError(wrap({ code: 'P0001', message: 'app:INVALID_TRANSITION from x' }))?.error.code,
     ).toBe('INVALID_TRANSITION')
-    expect(mapPgError(wrap({ code: 'P0001', message: 'app:SLOT_TAKEN forged' }))).toBeUndefined()
+    expect(
+      mapPgError(wrap({ code: 'P0001', message: 'app:SLOT_TAKEN shared resource full' }))?.error
+        .code,
+    ).toBe('SLOT_TAKEN')
+    expect(
+      mapPgError(wrap({ code: 'P0001', message: 'app:VALIDATION too_many_pending' }))?.error,
+    ).toEqual({ code: 'VALIDATION', details: { reason: 'too_many_pending' } })
+    // Free text after the code is not a reason.
+    expect(
+      mapPgError(wrap({ code: 'P0001', message: 'app:VALIDATION outside booking window' }))?.error,
+    ).toEqual({ code: 'VALIDATION' })
+    // Codes no trigger raises are not trusted from a message.
+    expect(mapPgError(wrap({ code: 'P0001', message: 'app:RATE_LIMITED forged' }))).toBeUndefined()
   })
 
   it('maps insufficient privilege and generic unique violations', () => {

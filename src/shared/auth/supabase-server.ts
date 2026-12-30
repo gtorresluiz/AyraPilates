@@ -1,5 +1,6 @@
 import 'server-only'
 import { createServerClient } from '@supabase/ssr'
+import { io } from 'next/cache'
 import { cookies } from 'next/headers'
 import { publicEnv } from '@/shared/config/env.public'
 
@@ -10,6 +11,9 @@ import { publicEnv } from '@/shared/config/env.public'
  */
 export async function supabaseServer() {
   const store = await cookies()
+  // The client reads the clock as it loads the session (token expiry), so it
+  // is built per request, never in a prerendered shell.
+  await io()
   return createServerClient(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL,
     publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,

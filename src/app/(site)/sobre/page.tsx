@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { CLINIC, whatsappUrl } from '@/content/clinic'
 import { Medallion } from '../_components/medallion/medallion'
 import { PageHead } from '../_components/page-head'
-import { Band, PrimaryCta } from '../_components/section'
+import { Band, Fill, PrimaryCta } from '../_components/section'
 
 export const metadata: Metadata = {
   title: 'Sobre',
@@ -25,12 +25,18 @@ export default function AboutPage() {
               {CLINIC.professional.name}
             </h2>
             <p className="text-lg">{CLINIC.professional.role}</p>
-            <p className="text-sm text-ink-muted">CREFITO {CLINIC.professional.crefito}</p>
-            <p className="text-ink-muted">[PREENCHER: formação, instituição e ano (G-S1)]</p>
-            <p className="text-ink-muted">
-              [PREENCHER: formação em pilates e especializações (G-S2)]
+            <p className="text-sm text-ink-muted">
+              CREFITO <Fill>{CLINIC.professional.crefito}</Fill>
             </p>
-            <p className="text-ink-muted">[PREENCHER: experiência e áreas de interesse (G-S3)]</p>
+            <p className="text-ink-muted">
+              <Fill>{'[PREENCHER: formação, instituição e ano (G-S1)]'}</Fill>
+            </p>
+            <p className="text-ink-muted">
+              <Fill>{'[PREENCHER: formação em pilates e especializações (G-S2)]'}</Fill>
+            </p>
+            <p className="text-ink-muted">
+              <Fill>{'[PREENCHER: experiência e áreas de interesse (G-S3)]'}</Fill>
+            </p>
           </div>
           <div className="md:col-span-5 md:col-start-8">
             <div className="arch bg-surface-muted p-[8%] pt-[14%]">
@@ -46,7 +52,11 @@ export default function AboutPage() {
           </h2>
           <div className="flex flex-col gap-5 text-ink-muted md:col-span-6 md:col-start-7">
             <p>
-              [PREENCHER: quando a clínica abriu, por quê, e o significado do nome “Ayra” (G-S4)]
+              <Fill>
+                {
+                  '[PREENCHER: quando a clínica abriu, por quê, e o significado do nome “Ayra” (G-S4)]'
+                }
+              </Fill>
             </p>
             <div className="pt-2">
               <PrimaryCta href={whatsappUrl()}>Agendar avaliação</PrimaryCta>

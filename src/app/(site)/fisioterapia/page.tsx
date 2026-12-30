@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { CLINIC, whatsappUrl } from '@/content/clinic'
 import { PageHead } from '../_components/page-head'
 import { ArchPhoto } from '../_components/photo'
-import { Band, PrimaryCta } from '../_components/section'
+import { Band, Fill, PrimaryCta } from '../_components/section'
 
 export const metadata: Metadata = {
   title: 'Fisioterapia',
@@ -73,10 +73,15 @@ export default function PhysioPage() {
           </h2>
           <div className="flex flex-col gap-5 text-ink-muted md:col-span-6 md:col-start-7">
             <p>
-              [PREENCHER: áreas e casos atendidos, nas palavras da Mayara, sem promessa de resultado
-              (G-S3, G-W2)]
+              <Fill>
+                {
+                  '[PREENCHER: áreas e casos atendidos, nas palavras da Mayara, sem promessa de resultado (G-S3, G-W2)]'
+                }
+              </Fill>
             </p>
-            <p>[PREENCHER: convênios e recibo para reembolso (G-P9)]</p>
+            <p>
+              <Fill>{'[PREENCHER: convênios e recibo para reembolso (G-P9)]'}</Fill>
+            </p>
             <div className="pt-2">
               <PrimaryCta href={whatsappUrl()}>Agendar avaliação</PrimaryCta>
             </div>

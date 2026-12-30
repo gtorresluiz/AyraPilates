@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { CLINIC, mapsUrl, whatsappUrl } from '@/content/clinic'
 import { PageHead } from '../_components/page-head'
 import { ArchPhoto, Photo } from '../_components/photo'
-import { Band, TextLink } from '../_components/section'
+import { Band, Fill, TextLink } from '../_components/section'
 
 export const metadata: Metadata = {
   title: 'Espaço e contato',
@@ -67,11 +67,14 @@ export default function SpacePage() {
               <br />
               {a.district}, {a.city}/{a.region}
               <br />
-              CEP {a.postalCode}
+              CEP <Fill>{a.postalCode}</Fill>
             </address>
             <p className="text-ink-muted">
-              [PREENCHER: referências, estacionamento, portaria, elevador e acessibilidade do prédio
-              (G-C6)]
+              <Fill>
+                {
+                  '[PREENCHER: referências, estacionamento, portaria, elevador e acessibilidade do prédio (G-C6)]'
+                }
+              </Fill>
             </p>
             <TextLink href={mapsUrl()} external>
               Abrir no mapa

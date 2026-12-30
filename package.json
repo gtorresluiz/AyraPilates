@@ -14,12 +14,15 @@
     "test:integration": "vitest run --project integration",
     "test:all": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:staff": "playwright test -c playwright.staff.config.ts",
     "owner:create": "tsx --env-file-if-exists=.env.local scripts/create-owner.ts",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "media:build": "tsx scripts/process-media.ts",
     "brand:build": "tsx scripts/build-brand-assets.ts",
-    "medallion:capture": "tsx scripts/capture-medallion.ts"
+    "medallion:capture": "tsx scripts/capture-medallion.ts",
+    "db:volume": "tsx scripts/volume-explain.ts",
+    "demo:seed": "tsx --conditions=react-server scripts/demo-seed.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

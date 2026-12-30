@@ -579,7 +579,27 @@ Guiados pelas consultas. Todos começam por `clinic_id` quando a consulta filtra
 | Auditoria | `audit_log (clinic_id, occurred_at desc)`; `audit_log (clinic_id, entity_type, entity_id)` |
 | FKs | Índice em toda coluna de FK (Postgres não cria sozinho) |
 
-Na Fase 3, um seed de volume (5 anos, cerca de 2 mil pacientes e 60 mil sessões) e `explain (analyze, buffers)` nas consultas da agenda semanal, da disponibilidade e da busca de pacientes, com os planos registrados aqui.
+### Volume e planos (Fase 3, 2026-12-29)
+
+`pnpm db:volume [saida.md]` sobe um Postgres embutido, aplica as migrations, gera 5 anos de agenda fictícia (2 profissionais, 9 sessões por dia, segunda a sábado) e grava `explain (analyze, buffers)` das consultas quentes, cada uma no papel real (recepção, fisioterapeuta ou visitante, com RLS).
+
+Carga: 58.248 sessões, 116.496 alocações, 58.248 inscrições, 2.000 pacientes e 346.410 linhas de auditoria.
+
+| Consulta | Papel | Tempo | Plano |
+|---|---|---|---|
+| Agenda da semana, todas as profissionais | recepção | 12,5 ms | index scan em `sessions_clinic_time` |
+| Agenda da semana, só a própria | fisioterapeuta | 13,6 ms | index scan em `sessions_clinic_time`; política filtra as alheias |
+| Ocupação de 4 recursos em 5 dias | recepção | 33,3 ms | seq scan em `allocations` (ver abaixo) |
+| Busca por nome sem acento | recepção | 0,8 ms | gin trigram |
+| Histórico de um paciente | recepção | 2,5 ms | índice da constraint 4 |
+| Pedidos aguardando confirmação | recepção | 0,07 ms | índice parcial de `hold_expires_at` |
+| Snapshot público de 16 dias | visitante | 59 ms | função `security definer` |
+
+**O que o volume ensinou.** Sob RLS, o Postgres só aplica antes da política (e só usa em índice) condições com operadores `leakproof`. Comparações de `timestamptz` são; `&&` de intervalos não é. A primeira versão da agenda (`starts_at < fim and ends_at > início`) não tinha limite inferior indexável e avaliava a política em todas as linhas: 82 a 90 ms. Trocar por `&&` piorou para 16 s. A solução:
+- `sessions_max_length`: sessão dura no máximo 12 h, então a consulta acrescenta `starts_at > início − 12 h` e o btree resolve;
+- as políticas de `sessions` e `recurring_series` avaliam `(select app.is_front_desk())` uma vez por consulta, e `is_own_resource` só para quem não é da recepção.
+
+**Limite conhecido.** A leitura de ocupação por `allocations.during && janela` tem o mesmo problema, mas é linear e barata no volume previsto (33 ms com 116 mil alocações). Se crescer: ler a ocupação por uma função `security definer` estreita (como o snapshot público) ou arquivar alocações de sessões encerradas há mais de 1 ano.
 
 ## 10. RLS
 
@@ -595,7 +615,13 @@ Na Fase 3, um seed de volume (5 anos, cerca de 2 mil pacientes e 60 mil sessões
   - Tabelas clínicas: `has_role('therapist') and is_aal2() and is_care_team(patient_id)`, ou `has_role('owner')` com CREFITO cadastrado. **Nenhuma política para `receptionist`.** Paciente: nenhuma leitura direta; a cópia sai por um fluxo de pedido que gera o documento.
   - Financeiro: `owner` total; `receptionist` com `select`/`insert` em `payments` e `charges`, sem `delete`; `therapist` sem acesso.
   - `audit_log`: `insert` para o papel da aplicação; `select` só `owner`; nada de `update`/`delete` para ninguém.
-- Papel `anon`: nenhuma tabela, só `execute` nas funções públicas de agendamento.
+- Papel `anon`: nenhuma tabela, só `execute` nas funções públicas de agendamento (migration `20261229000600_public_booking.sql`):
+  - `app.public_services(slug)`: serviços com agendamento online.
+  - `app.public_booking_snapshot(slug, service, from, to, ignore_session)`: janela de até 16 dias com política, recursos, expediente, exceções e intervalos ocupados, **sem dizer quem ocupa**. O cálculo de horários livres é o mesmo do domínio puro, rodando no servidor da aplicação.
+  - `app.public_book_slot(...)`: idempotência primeiro; confere antecedência, recursos e expediente; acha o paciente por telefone ou e-mail ou cria com origem `site`; recusa um terceiro pedido pendente; insere sessão, alocações e inscrição numa transação. As constraints da seção 4 continuam sendo a defesa final.
+  - `app.public_booking_replay`, `app.public_booking_by_token`, `app.public_cancel_by_token`, `app.public_reschedule_by_token`: pelo hash do token; prazo de cancelamento e mesmos recursos na remarcação.
+  - As auxiliares (`app.resource_open`, `app.public_clinic`, …) não têm `execute` para ninguém além do dono.
+- Sessões duram no máximo 12 h (`sessions_max_length`); ver a seção 9.
 
 ## 11. Migrations
 

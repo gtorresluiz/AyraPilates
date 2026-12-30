@@ -92,12 +92,15 @@
   h2,
   h3 {
     overflow-wrap: break-word;
+    text-wrap: balance;
   }
   @media (max-width: 47.99rem) {
+    /* Only long words may break: "espelhos" stays whole, "reabilitação" can split. */
     h1,
     h2,
     h3 {
       hyphens: auto;
+      hyphenate-limit-chars: 10 4 4;
     }
   }
 

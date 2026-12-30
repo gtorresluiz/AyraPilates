@@ -67,6 +67,7 @@ Status: `faltando` · `padrão provisório` · `confirmado`.
 | G-O4 | Aparelhos e quantidades | padrão provisório | 1 Cadillac, 1 Reformer, 1 Chair, 1 Ladder Barrel, 1 espaldar. Pergunta 1 |
 | G-O5 | Metragem | faltando | — |
 | G-O6 | Confirmação de agendamento online | padrão provisório | Manual; o pedido segura a vaga por 12 h |
+| G-O16 | Turmas pelo site | padrão provisório | O site agenda só atendimentos individuais. Entrar em turma pelo site depende dos créditos (Fase 4); até lá, pelo WhatsApp |
 | G-O7 | Antecedência | padrão provisório | Mínimo 2 h, máximo 60 dias |
 | G-O8 | Cancelamento sem perda de crédito | padrão provisório | Até 24 h antes |
 | G-O9 | Efeito de falta e de cancelamento tardio | padrão provisório | Consome o crédito |
