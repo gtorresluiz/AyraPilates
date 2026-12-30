@@ -233,6 +233,9 @@ create table public.sessions (
   foreign key (clinic_id, series_id) references public.recurring_series (clinic_id, id),
   foreign key (clinic_id, professional_resource_id) references public.resources (clinic_id, id),
   constraint sessions_order check (ends_at > starts_at),
+  -- Bounded length lets range lookups also bound starts_at from below
+  -- (starts_at > window_start - 12h), which the btree index can use.
+  constraint sessions_max_length check (ends_at - starts_at <= interval '12 hours'),
   constraint sessions_capacity_check check (active_enrollments between 0 and capacity),
   constraint sessions_series_date check ((series_id is null) = (occurrence_date is null)),
   constraint sessions_cancelled_empty check (status <> 'cancelled' or active_enrollments = 0),
@@ -721,10 +724,10 @@ create policy blocks_write on public.blocks for all to authenticated
 
 -- Series and their children.
 create policy recurring_series_select on public.recurring_series for select to authenticated
-  using (clinic_id = (select app.current_clinic_id()) and app.may_schedule(professional_resource_id));
+  using (clinic_id = (select app.current_clinic_id()) and ((select app.is_front_desk()) or app.is_own_resource(professional_resource_id)));
 create policy recurring_series_write on public.recurring_series for all to authenticated
-  using (clinic_id = (select app.current_clinic_id()) and app.may_schedule(professional_resource_id))
-  with check (clinic_id = (select app.current_clinic_id()) and app.may_schedule(professional_resource_id));
+  using (clinic_id = (select app.current_clinic_id()) and ((select app.is_front_desk()) or app.is_own_resource(professional_resource_id)))
+  with check (clinic_id = (select app.current_clinic_id()) and ((select app.is_front_desk()) or app.is_own_resource(professional_resource_id)));
 revoke delete on public.recurring_series from authenticated;
 
 create function app.may_schedule_series(p_series_id uuid) returns boolean
@@ -747,12 +750,12 @@ create policy series_members_rw on public.series_members for all to authenticate
 
 -- Sessions and enrollments: nothing is deleted, only cancelled.
 create policy sessions_select on public.sessions for select to authenticated
-  using (clinic_id = (select app.current_clinic_id()) and app.may_schedule(professional_resource_id));
+  using (clinic_id = (select app.current_clinic_id()) and ((select app.is_front_desk()) or app.is_own_resource(professional_resource_id)));
 create policy sessions_insert on public.sessions for insert to authenticated
-  with check (clinic_id = (select app.current_clinic_id()) and app.may_schedule(professional_resource_id));
+  with check (clinic_id = (select app.current_clinic_id()) and ((select app.is_front_desk()) or app.is_own_resource(professional_resource_id)));
 create policy sessions_update on public.sessions for update to authenticated
-  using (clinic_id = (select app.current_clinic_id()) and app.may_schedule(professional_resource_id))
-  with check (clinic_id = (select app.current_clinic_id()) and app.may_schedule(professional_resource_id));
+  using (clinic_id = (select app.current_clinic_id()) and ((select app.is_front_desk()) or app.is_own_resource(professional_resource_id)))
+  with check (clinic_id = (select app.current_clinic_id()) and ((select app.is_front_desk()) or app.is_own_resource(professional_resource_id)));
 revoke delete on public.sessions, public.enrollments from authenticated;
 
 create policy enrollments_select on public.enrollments for select to authenticated

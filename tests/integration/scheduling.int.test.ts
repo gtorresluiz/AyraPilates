@@ -262,6 +262,17 @@ describe('invariant 4: a patient is never in two places at once', () => {
   })
 })
 
+describe('session length', () => {
+  it('a session longer than 12 hours is refused, so range lookups can bound starts_at', async () => {
+    const w = await arrange()
+    const s = await session(w, '2027-03-21T08:00:00Z')
+    await expectPgError(
+      admin()`update public.sessions set ends_at = starts_at + interval '12 hours 1 minute' where id = ${s}`,
+      /sessions_max_length/,
+    )
+  })
+})
+
 describe('enrollment transitions (second line of defence)', () => {
   it('rejects transitions outside the table even for direct SQL', async () => {
     const w = await arrange()

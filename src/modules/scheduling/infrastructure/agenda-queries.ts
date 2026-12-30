@@ -65,7 +65,10 @@ export async function agendaRange(
       from public.sessions se
       join public.services sv on sv.id = se.service_id
       join public.resources pr on pr.id = se.professional_resource_id
+      -- Plain comparisons, not &&: they are leakproof, so under RLS they run
+      -- before the policy and use sessions_clinic_time (see sessions_max_length).
       where se.starts_at < ${to.toISOString()}::timestamptz
+        and se.starts_at > ${from.toISOString()}::timestamptz - interval '12 hours'
         and se.ends_at > ${from.toISOString()}::timestamptz
         and (${opts.includeCancelled ?? false} or se.status <> 'cancelled')
         and (${opts.professionalId ?? null}::uuid is null or se.professional_resource_id = ${opts.professionalId ?? null}::uuid)
