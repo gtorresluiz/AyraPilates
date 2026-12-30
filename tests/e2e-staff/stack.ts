@@ -264,7 +264,15 @@ async function seed(
       return [role, sessionCookie(token, p, exp)]
     }),
   )
-  return { clinicId, cookies, tomorrow, patients: names, services: { physio: physio!.id } }
+  return {
+    clinicId,
+    cookies,
+    tomorrow,
+    patients: names,
+    services: { physio: physio!.id },
+    // Local-only secret from .env.local, for the internal job test; the file is deleted on exit.
+    jobSecret: process.env.JOB_SECRET ?? '',
+  }
 }
 
 /* Main --------------------------------------------------------------------------------- */

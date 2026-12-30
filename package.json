@@ -20,7 +20,8 @@
     "db:reset": "supabase db reset",
     "media:build": "tsx scripts/process-media.ts",
     "brand:build": "tsx scripts/build-brand-assets.ts",
-    "medallion:capture": "tsx scripts/capture-medallion.ts"
+    "medallion:capture": "tsx scripts/capture-medallion.ts",
+    "db:volume": "tsx scripts/volume-explain.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

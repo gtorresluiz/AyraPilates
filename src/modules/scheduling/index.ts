@@ -62,3 +62,4 @@ export {
   rescheduleSchema,
   type PublicBookingInput,
 } from './application/public-schemas'
+export { extendAllSeries, type ExtendReport } from './infrastructure/jobs/extend-series'
